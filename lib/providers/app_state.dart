@@ -112,9 +112,22 @@ class AppState extends ChangeNotifier {
 
   // ── Medicine management ────────────────────────────────────────────────────
 
-  /// Add a new medicine to the list.
+  /// Add a new medicine to the list and seed today's pending dose logs.
   void addMedicine(Medicine medicine) {
     _medicines.add(medicine);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // weekday in Dart is 1 (Mon) .. 7 (Sun), index 0 .. 6
+    if (medicine.weekdays[today.weekday - 1]) {
+      for (final t in medicine.times) {
+        _doseLogs.add(DoseLog(
+          medicineId: medicine.id,
+          scheduledTime: t,
+          status: DoseStatus.pending,
+          date: today,
+        ));
+      }
+    }
     notifyListeners();
   }
 
@@ -156,9 +169,8 @@ class AppState extends ChangeNotifier {
     if (idx != -1) {
       final med = _medicines[idx];
       if (med.pillsLeft > 0) {
-        _medicines[idx] = med.copyWith(
-          pillsLeft: med.pillsLeft - med.pillsPerDose,
-        );
+        final nextLeft = (med.pillsLeft - med.pillsPerDose).clamp(0, med.pillsLeft);
+        _medicines[idx] = med.copyWith(pillsLeft: nextLeft);
       }
     }
 
@@ -255,6 +267,63 @@ class AppState extends ChangeNotifier {
               l.date.day == today.day,
         )
         .toList();
+  }
+
+  /// All of today's dose logs (pending, taken, skipped, etc.) for the active
+  /// profile, sorted chronologically by scheduled time.
+  List<DoseLog> get todayDoses {
+    final today = DateTime.now();
+    final list = activeDoseLogs
+        .where(
+          (l) =>
+              l.date.year == today.year &&
+              l.date.month == today.month &&
+              l.date.day == today.day,
+        )
+        .toList();
+    list.sort((a, b) {
+      final aMins = a.scheduledTime.hour * 60 + a.scheduledTime.minute;
+      final bMins = b.scheduledTime.hour * 60 + b.scheduledTime.minute;
+      return aMins.compareTo(bMins);
+    });
+    return list;
+  }
+
+  /// The next pending dose for today (or null if none remain).
+  DoseLog? get nextPendingDose {
+    final pending = todayDoses
+        .where((l) => l.status == DoseStatus.pending)
+        .toList();
+    return pending.isEmpty ? null : pending.first;
+  }
+
+  /// Number of doses taken (or taken late) today for the active profile.
+  int get todayTakenCount => todayDoses
+      .where((l) => l.status == DoseStatus.taken || l.status == DoseStatus.late)
+      .length;
+
+  /// Active-profile medicines with [threshold] or fewer pills remaining.
+  List<Medicine> lowStockMedicines({int threshold = 10}) =>
+      activeMedicines.where((m) => m.pillsLeft <= threshold).toList();
+
+  /// Returns a 7-day summary (oldest -> today) of dose logs for [medicineId].
+  List<({DateTime date, int taken, int missed, int total})> last7DaysStatus(
+      String medicineId) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final result = <({DateTime date, int taken, int missed, int total})>[];
+
+    for (int offset = 6; offset >= 0; offset--) {
+      final day = today.subtract(Duration(days: offset));
+      final logs = _doseLogs.where((l) => l.matches(medicineId, day)).toList();
+      final taken = logs
+          .where(
+              (l) => l.status == DoseStatus.taken || l.status == DoseStatus.late)
+          .length;
+      final missed = logs.where((l) => l.status == DoseStatus.missed).length;
+      result.add((date: day, taken: taken, missed: missed, total: logs.length));
+    }
+    return result;
   }
 
   /// Medicines that expire within the next [days] days (default 14).
