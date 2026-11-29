@@ -202,6 +202,59 @@ const Map<String, Map<String, String>> _strings = {
   'day_fri':             {'en': 'Fri', 'ar': 'ج'},
   'day_sat':             {'en': 'Sat', 'ar': 'س'},
   'day_sun':             {'en': 'Sun', 'ar': 'ح'},
+
+  // ── Phase 3: Home screen (screen 4) ────────────────────────────────────────
+  'home_next_dose':      {'en': 'Next dose', 'ar': 'الجرعة التالية'},
+  'home_morning_med':    {'en': 'MORNING MEDICINE', 'ar': 'دواء الصباح'},
+  'home_afternoon_med':  {'en': 'AFTERNOON MEDICINE', 'ar': 'دواء الظهيرة'},
+  'home_evening_med':    {'en': 'EVENING MEDICINE', 'ar': 'دواء المساء'},
+  'home_todays_doses':   {'en': "Today's doses", 'ar': 'جرعات اليوم'},
+  'home_doses_progress': {'en': '{taken} of {total}', 'ar': '{taken} من {total}'},
+  'home_all_done':       {'en': 'All doses completed for today!', 'ar': 'تم إكمال جميع جرعات اليوم!'},
+  'home_expires_in_days':{'en': '{name} expires in {days} days', 'ar': 'تنتهي صلاحية {name} خلال {days} أيام'},
+  'home_running_low_title': {'en': 'Medicine running low', 'ar': 'الدواء على وشك النفاد'},
+  'home_running_low_body':  {'en': '{name} has only {count} pills left', 'ar': 'تبقّى {count} حبة فقط من {name}'},
+  'home_sim_reminder':   {'en': 'Simulate reminder', 'ar': 'محاكاة التذكير'},
+  'home_sim_lockscreen': {'en': 'Simulate lock-screen notification', 'ar': 'محاكاة إشعار القفل'},
+  'home_tablet_single':  {'en': '1 tablet', 'ar': 'حبة واحدة'},
+  'home_tablet_plural':  {'en': '{count} tablets', 'ar': '{count} حبات'},
+
+  // ── Phase 3: Add / Edit medicine (screen 5) ────────────────────────────────
+  'add_med_banner':      {'en': 'Write what your doctor or pharmacist told you.', 'ar': 'اكتب ما أخبرك به الطبيب أو الصيدلاني.'},
+  'add_med_photo_title': {'en': 'Add medicine photo', 'ar': 'إضافة صورة الدواء'},
+  'add_med_photo_sub':   {'en': 'It helps you recognise it', 'ar': 'تساعدك على التعرّف عليه'},
+  'add_med_photo_added': {'en': 'Medicine photo attached', 'ar': 'تم إرفاق صورة الدواء'},
+  'add_med_name_err':    {'en': 'Please enter the medicine name', 'ar': 'يرجى إدخال اسم الدواء'},
+  'add_med_dose_err':    {'en': 'Please enter the dose', 'ar': 'يرجى إدخال الجرعة'},
+  'add_med_times_err':   {'en': 'Please add at least one time', 'ar': 'يرجى إضافة وقت واحد على الأقل'},
+  'add_med_pills_err':   {'en': 'Please enter a valid number of pills', 'ar': 'يرجى إدخال عدد صحيح للحبوب'},
+  'add_med_select_date': {'en': 'Select expiry date', 'ar': 'اختر تاريخ الانتهاء'},
+
+  // ── Phase 3: Medicine details (screen 6) ───────────────────────────────────
+  'detail_title':        {'en': 'Medicine details', 'ar': 'تفاصيل الدواء'},
+  'detail_for_profile':  {'en': 'For {name}', 'ar': 'لـ {name}'},
+  'detail_daily_med':    {'en': 'DAILY MEDICINE', 'ar': 'دواء يومي'},
+  'detail_everyday':     {'en': 'Every day', 'ar': 'كل يوم'},
+  'detail_last_7_days':  {'en': 'Last 7 days', 'ar': 'آخر 7 أيام'},
+  'detail_taken_of_total': {'en': '{taken} of {total} taken', 'ar': 'تم تناول {taken} من {total}'},
+  'detail_edit_btn':     {'en': 'Edit medicine', 'ar': 'تعديل الدواء'},
+  'detail_delete_btn':   {'en': 'Delete', 'ar': 'حذف'},
+  'detail_delete_title': {'en': 'Delete medicine?', 'ar': 'حذف الدواء؟'},
+  'detail_delete_msg':   {'en': 'Are you sure you want to delete {name}?', 'ar': 'هل أنت متأكد من حذف {name}؟'},
+
+  // ── Phase 3: Reminder (screen 7) ───────────────────────────────────────────
+  'reminder_for_profile':{'en': 'For: {name}', 'ar': 'لـ: {name}'},
+  'reminder_its_time':   {'en': "It's time for your medicine", 'ar': 'حان وقت تناول دوائك'},
+  'reminder_taken_btn':  {'en': 'Taken', 'ar': 'تم التناول'},
+  'reminder_listen_btn': {'en': 'Listen', 'ar': 'استماع'},
+  'reminder_listen_msg': {'en': 'Reading the reminder aloud...', 'ar': 'جارٍ قراءة التذكير بصوت عالٍ...'},
+
+  // ── Phase 3: Notification lock screen (screen 8) ───────────────────────────
+  'notif_swipe_unlock':  {'en': 'Swipe up to unlock', 'ar': 'اسحب للأعلى لفتح القفل'},
+  'notif_now':           {'en': 'now', 'ar': 'الآن'},
+  'notif_header_for':    {'en': 'Medicine reminder - For {name}', 'ar': 'تذكير بالدواء - لـ {name}'},
+  'notif_take_tablet':   {'en': 'Take {count} tablet now', 'ar': 'تناول {count} حبة الآن'},
+  'notif_mock_date':     {'en': 'Tuesday, 14 May', 'ar': 'الثلاثاء، 14 مايو'},
 };
 
 // ── Lookup helper ──────────────────────────────────────────────────────────────

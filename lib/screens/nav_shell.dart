@@ -27,15 +27,6 @@ class _NavShellState extends State<NavShell> {
   /// Index of the currently selected tab.
   int _selectedIndex = 0;
 
-  /// The four main screens.  Kept as a fixed list so state is not lost
-  /// when the user switches tabs.
-  static const List<Widget> _screens = [
-    HomeScreen(),
-    CheckInScreen(),
-    HistoryScreen(),
-    ProfilesScreen(),
-  ];
-
   void _onTap(int index) {
     setState(() => _selectedIndex = index);
   }
@@ -45,11 +36,18 @@ class _NavShellState extends State<NavShell> {
     // We read locale here so the bottom bar labels update on language change.
     context.watch<AppState>(); // subscribes to locale/textSize changes
 
+    final screens = [
+      HomeScreen(onProfileTap: () => _onTap(3)),
+      const CheckInScreen(),
+      const HistoryScreen(),
+      const ProfilesScreen(),
+    ];
+
     return Scaffold(
       // IndexedStack keeps all screens mounted and preserves their state.
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: screens,
       ),
       bottomNavigationBar: _DawiniBottomBar(
         selectedIndex: _selectedIndex,
