@@ -1,0 +1,225 @@
+// lib/l10n/strings.dart
+// ─────────────────────────────────────────────────────────────────────────────
+// Dawini – Localisation strings (English & Arabic).
+//
+// Usage:
+//   context.tr('home_greeting')          // → "Good morning"
+//   context.tr('med_dose', args: {'dose': '500 mg'}) // → "Dose: 500 mg"
+//
+// The helper reads the active locale from the nearest AppState in the tree.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
+import '../providers/app_state.dart';
+
+// ── String tables ─────────────────────────────────────────────────────────────
+
+/// All UI strings keyed by a string ID.
+/// Add both 'en' and 'ar' entries whenever you add a new key.
+const Map<String, Map<String, String>> _strings = {
+  // ── App-wide ───────────────────────────────────────────────────────────────
+  'app_name':            {'en': 'Dawini', 'ar': 'دواءِني'},
+  'ok':                  {'en': 'OK', 'ar': 'حسناً'},
+  'cancel':              {'en': 'Cancel', 'ar': 'إلغاء'},
+  'save':                {'en': 'Save', 'ar': 'حفظ'},
+  'delete':              {'en': 'Delete', 'ar': 'حذف'},
+  'edit':                {'en': 'Edit', 'ar': 'تعديل'},
+  'yes':                 {'en': 'Yes', 'ar': 'نعم'},
+  'no':                  {'en': 'No', 'ar': 'لا'},
+  'done':                {'en': 'Done', 'ar': 'تم'},
+  'back':                {'en': 'Back', 'ar': 'رجوع'},
+  'loading':             {'en': 'Loading…', 'ar': 'جارٍ التحميل…'},
+  'error_generic':       {'en': 'Something went wrong.', 'ar': 'حدث خطأ ما.'},
+
+  // ── Language screen (screen 1) ─────────────────────────────────────────────
+  'lang_title':          {'en': 'Choose Language', 'ar': 'اختر اللغة'},
+  'lang_english':        {'en': 'English', 'ar': 'الإنجليزية'},
+  'lang_arabic':         {'en': 'Arabic / العربية', 'ar': 'العربية / Arabic'},
+  'lang_continue':       {'en': 'Continue', 'ar': 'متابعة'},
+
+  // ── Welcome screen (screen 2) ──────────────────────────────────────────────
+  'welcome_title':       {'en': 'Welcome to Dawini', 'ar': 'مرحباً بك في دواءِني'},
+  'welcome_subtitle':    {'en': 'Your personal medicine companion', 'ar': 'رفيقك الشخصي لإدارة الدواء'},
+  'welcome_get_started': {'en': 'Get Started', 'ar': 'ابدأ الآن'},
+  'welcome_care_for':    {'en': 'Care for a family member', 'ar': 'الاهتمام بأحد أفراد العائلة'},
+
+  // ── Care-for screen (screen 3) ─────────────────────────────────────────────
+  'care_title':          {'en': 'Who are you caring for?', 'ar': 'عمّن تهتم؟'},
+  'care_add_name':       {'en': 'Full name', 'ar': 'الاسم الكامل'},
+  'care_relationship':   {'en': 'Relationship', 'ar': 'صلة القرابة'},
+  'care_consent':        {'en': 'This person has given consent to manage their medicines.', 'ar': 'وافق هذا الشخص على إدارة أدويته.'},
+
+  // ── Bottom navigation bar ──────────────────────────────────────────────────
+  'nav_home':            {'en': 'Home', 'ar': 'الرئيسية'},
+  'nav_checkin':         {'en': 'Check-in', 'ar': 'تسجيل الحال'},
+  'nav_history':         {'en': 'History', 'ar': 'السجل'},
+  'nav_profiles':        {'en': 'Profiles', 'ar': 'الملفات'},
+
+  // ── Home screen (screen 4) ─────────────────────────────────────────────────
+  'home_greeting_morning': {'en': 'Good morning', 'ar': 'صباح الخير'},
+  'home_greeting_afternoon':{'en': 'Good afternoon', 'ar': 'مساء الخير'},
+  'home_greeting_evening': {'en': 'Good evening', 'ar': 'مساء الخير'},
+  'home_today_meds':     {'en': "Today's Medicines", 'ar': 'أدوية اليوم'},
+  'home_no_meds':        {'en': 'No medicines scheduled for today.', 'ar': 'لا توجد أدوية مجدولة لليوم.'},
+  'home_expiring_soon':  {'en': 'Expiring soon', 'ar': 'تنتهي صلاحيتها قريباً'},
+  'home_add_medicine':   {'en': 'Add Medicine', 'ar': 'إضافة دواء'},
+  'home_active_profile': {'en': 'Active profile', 'ar': 'الملف النشط'},
+  'home_pills_left':     {'en': '{count} pills left', 'ar': 'تبقّى {count} حبة'},
+
+  // ── Add / Edit medicine (screen 5) ────────────────────────────────────────
+  'add_med_title':       {'en': 'Add Medicine', 'ar': 'إضافة دواء'},
+  'edit_med_title':      {'en': 'Edit Medicine', 'ar': 'تعديل الدواء'},
+  'med_name':            {'en': 'Medicine name', 'ar': 'اسم الدواء'},
+  'med_dose':            {'en': 'Dose (e.g. 500 mg)', 'ar': 'الجرعة (مثال: 500 ملغ)'},
+  'med_pills_per_dose':  {'en': 'Pills per dose', 'ar': 'عدد الحبوب لكل جرعة'},
+  'med_times':           {'en': 'Reminder times', 'ar': 'أوقات التذكير'},
+  'med_add_time':        {'en': '+ Add time', 'ar': '+ إضافة وقت'},
+  'med_weekdays':        {'en': 'Days of week', 'ar': 'أيام الأسبوع'},
+  'med_expiry':          {'en': 'Expiry date', 'ar': 'تاريخ الانتهاء'},
+  'med_pills_left':      {'en': 'Pills left in pack', 'ar': 'الحبوب المتبقية في العبوة'},
+  'med_note':            {'en': "Pharmacist's note", 'ar': 'ملاحظة الصيدلاني'},
+  'med_saved':           {'en': 'Medicine saved!', 'ar': 'تم حفظ الدواء!'},
+  'med_deleted':         {'en': 'Medicine deleted.', 'ar': 'تم حذف الدواء.'},
+
+  // ── Medicine details (screen 6) ────────────────────────────────────────────
+  'detail_schedule':     {'en': 'Schedule', 'ar': 'الجدول'},
+  'detail_stock':        {'en': 'Stock', 'ar': 'المخزون'},
+  'detail_expiry':       {'en': 'Expiry', 'ar': 'الانتهاء'},
+  'detail_pharmacist':   {'en': 'Pharmacist note', 'ar': 'ملاحظة الصيدلاني'},
+  'detail_days_left':    {'en': '{n} days left', 'ar': 'تبقّى {n} يوم'},
+  'detail_expired':      {'en': 'Expired', 'ar': 'منتهية الصلاحية'},
+
+  // ── Reminder (screen 7) ───────────────────────────────────────────────────
+  'reminder_title':      {'en': 'Reminder', 'ar': 'التذكير'},
+  'reminder_take_now':   {'en': 'Take Now', 'ar': 'تناول الآن'},
+  'reminder_skip':       {'en': 'Skip', 'ar': 'تخطّى'},
+  'reminder_snooze':     {'en': 'Snooze 10 min', 'ar': 'تأجيل 10 دقائق'},
+
+  // ── Notification mock (screen 8) ──────────────────────────────────────────
+  'notif_title':         {'en': 'Medicine Reminder', 'ar': 'تذكير بالدواء'},
+  'notif_body':          {'en': 'Time to take {name} – {dose}', 'ar': 'حان وقت تناول {name} – {dose}'},
+
+  // ── Profiles (screen 9) ───────────────────────────────────────────────────
+  'profiles_title':      {'en': 'Profiles', 'ar': 'الملفات الشخصية'},
+  'profile_add':         {'en': 'Add Profile', 'ar': 'إضافة ملف'},
+  'profile_switch':      {'en': 'Switch', 'ar': 'تغيير'},
+  'profile_active':      {'en': 'Active', 'ar': 'نشط'},
+  'profile_consent_given':{'en': 'Consent given', 'ar': 'تم منح الموافقة'},
+
+  // ── Daily check-in (screen 10) ────────────────────────────────────────────
+  'checkin_title':       {'en': 'Daily Check-in', 'ar': 'تسجيل الحال اليومي'},
+  'checkin_how_feeling': {'en': 'How are you feeling today?', 'ar': 'كيف تشعر اليوم؟'},
+  'checkin_symptoms':    {'en': 'Any symptoms?', 'ar': 'هل لديك أعراض؟'},
+  'checkin_glucose':     {'en': 'Blood glucose (mg/dL)', 'ar': 'سكر الدم (ملغ/ديسيليتر)'},
+  'checkin_notes':       {'en': 'Notes', 'ar': 'ملاحظات'},
+  'checkin_submit':      {'en': 'Submit Check-in', 'ar': 'إرسال التسجيل'},
+  'checkin_saved':       {'en': 'Check-in saved!', 'ar': 'تم حفظ التسجيل!'},
+
+  // ── History (screen 11) ───────────────────────────────────────────────────
+  'history_title':       {'en': 'History', 'ar': 'السجل'},
+  'history_doses':       {'en': 'Dose Log', 'ar': 'سجل الجرعات'},
+  'history_checkins':    {'en': 'Check-ins', 'ar': 'تسجيلات الحال'},
+  'history_no_data':     {'en': 'No history yet.', 'ar': 'لا يوجد سجل حتى الآن.'},
+  'history_adherence':   {'en': 'Adherence', 'ar': 'الالتزام'},
+
+  // ── Export (screen 12) ────────────────────────────────────────────────────
+  'export_title':        {'en': 'Export Record', 'ar': 'تصدير السجل'},
+  'export_share':        {'en': 'Share PDF', 'ar': 'مشاركة PDF'},
+  'export_period':       {'en': 'Period', 'ar': 'الفترة'},
+  'export_last_7':       {'en': 'Last 7 days', 'ar': 'آخر 7 أيام'},
+  'export_last_30':      {'en': 'Last 30 days', 'ar': 'آخر 30 يوماً'},
+
+  // ── Assistant (screen 13) ─────────────────────────────────────────────────
+  'assistant_title':     {'en': 'Health Assistant', 'ar': 'المساعد الصحي'},
+  'assistant_disclaimer':{'en': 'This assistant does not give medical advice.', 'ar': 'هذا المساعد لا يقدم استشارات طبية.'},
+  'assistant_source':    {'en': 'Source: WHO', 'ar': 'المصدر: منظمة الصحة العالمية'},
+  'assistant_q1':        {'en': 'What is Metformin used for?', 'ar': 'ما استخدام الميتفورمين؟'},
+  'assistant_a1':        {'en': 'Metformin helps control blood sugar in type 2 diabetes. Always follow your doctor\'s prescription.', 'ar': 'يساعد الميتفورمين على التحكم في سكر الدم في مرض السكري من النوع الثاني. اتبع دائماً وصفة طبيبك.'},
+  'assistant_q2':        {'en': 'What is Amlodipine used for?', 'ar': 'ما استخدام أملوديبين؟'},
+  'assistant_a2':        {'en': 'Amlodipine is a calcium channel blocker used to treat high blood pressure and chest pain.', 'ar': 'أملوديبين حاصر لقنوات الكالسيوم يُستخدم لعلاج ارتفاع ضغط الدم وآلام الصدر.'},
+  'assistant_q3':        {'en': 'What if I miss a dose?', 'ar': 'ماذا أفعل إذا نسيت جرعة؟'},
+  'assistant_a3':        {'en': 'Take it as soon as you remember unless it\'s close to your next dose. Never double-dose. Consult your doctor if unsure.', 'ar': 'تناولها بمجرد تذكّرك ما لم يقترب موعد الجرعة التالية. لا تضاعف الجرعة. استشر طبيبك عند الشك.'},
+  'assistant_q4':        {'en': 'How should I store medicines?', 'ar': 'كيف أحفظ الأدوية؟'},
+  'assistant_a4':        {'en': 'Most medicines should be stored in a cool, dry place away from sunlight and out of reach of children.', 'ar': 'تُحفظ معظم الأدوية في مكان بارد وجاف بعيداً عن أشعة الشمس وبعيداً عن متناول الأطفال.'},
+  'assistant_q5':        {'en': 'What is a healthy blood glucose level?', 'ar': 'ما المستوى الطبيعي لسكر الدم؟'},
+  'assistant_a5':        {'en': 'According to WHO, a fasting blood glucose of 70–100 mg/dL is normal. 100–125 mg/dL indicates prediabetes.', 'ar': 'وفقاً لمنظمة الصحة العالمية، يتراوح السكر الطبيعي صائماً بين 70-100 ملغ/ديسيليتر. 100-125 يشير إلى مقدمات السكري.'},
+
+  // ── Settings (screen 14) ──────────────────────────────────────────────────
+  'settings_title':      {'en': 'Settings', 'ar': 'الإعدادات'},
+  'settings_language':   {'en': 'Language', 'ar': 'اللغة'},
+  'settings_text_size':  {'en': 'Text size', 'ar': 'حجم النص'},
+  'settings_text_standard':{'en': 'Standard', 'ar': 'عادي'},
+  'settings_text_large': {'en': 'Large', 'ar': 'كبير'},
+  'settings_text_xlarge':{'en': 'Extra Large', 'ar': 'كبير جداً'},
+  'settings_about':      {'en': 'About Dawini', 'ar': 'عن دواءِني'},
+  'settings_version':    {'en': 'Version 1.0.0', 'ar': 'الإصدار 1.0.0'},
+
+  // ── Dose status labels ─────────────────────────────────────────────────────
+  'status_taken':        {'en': 'Taken', 'ar': 'تُناول'},
+  'status_missed':       {'en': 'Missed', 'ar': 'فُوِّت'},
+  'status_late':         {'en': 'Late', 'ar': 'متأخر'},
+  'status_skipped':      {'en': 'Skipped', 'ar': 'تُخطِّي'},
+  'status_pending':      {'en': 'Pending', 'ar': 'قادم'},
+
+  // ── Relationship labels ────────────────────────────────────────────────────
+  'rel_me':              {'en': 'Me', 'ar': 'أنا'},
+  'rel_mother':          {'en': 'Mother', 'ar': 'الأم'},
+  'rel_father':          {'en': 'Father', 'ar': 'الأب'},
+  'rel_child':           {'en': 'Child', 'ar': 'الطفل'},
+  'rel_other':           {'en': 'Other', 'ar': 'أخرى'},
+
+  // ── Day-of-week abbreviations ──────────────────────────────────────────────
+  'day_mon':             {'en': 'Mon', 'ar': 'ن'},
+  'day_tue':             {'en': 'Tue', 'ar': 'ث'},
+  'day_wed':             {'en': 'Wed', 'ar': 'ر'},
+  'day_thu':             {'en': 'Thu', 'ar': 'خ'},
+  'day_fri':             {'en': 'Fri', 'ar': 'ج'},
+  'day_sat':             {'en': 'Sat', 'ar': 'س'},
+  'day_sun':             {'en': 'Sun', 'ar': 'ح'},
+};
+
+// ── Lookup helper ──────────────────────────────────────────────────────────────
+
+/// Returns the translated string for [key] in the given [locale].
+///
+/// [args] is an optional map of placeholder substitutions.
+/// Example: `_translate('home_pills_left', 'en', args: {'count': '42'})`
+/// → `"42 pills left"`
+String _translate(String key, String locale, {Map<String, String>? args}) {
+  final table = _strings[key];
+  if (table == null) {
+    // Return the key itself so missing strings are obvious during development.
+    return '[$key]';
+  }
+
+  String result = table[locale] ?? table['en'] ?? '[$key]';
+
+  // Substitute {placeholder} tokens.
+  if (args != null) {
+    for (final entry in args.entries) {
+      result = result.replaceAll('{${entry.key}}', entry.value);
+    }
+  }
+
+  return result;
+}
+
+// ── BuildContext extension ─────────────────────────────────────────────────────
+
+/// Adds `.tr(key)` and `.trArgs(key, args)` to every [BuildContext].
+extension AppLocalizations on BuildContext {
+  /// Returns the UI string for [key] in the active locale.
+  String tr(String key) {
+    final locale = Provider.of<AppState>(this, listen: false).locale;
+    return _translate(key, locale.languageCode);
+  }
+
+  /// Like [tr] but with named-argument substitution.
+  ///
+  /// Example: `context.trArgs('notif_body', {'name': 'Metformin', 'dose': '500 mg'})`
+  String trArgs(String key, Map<String, String> args) {
+    final locale = Provider.of<AppState>(this, listen: false).locale;
+    return _translate(key, locale.languageCode, args: args);
+  }
+}

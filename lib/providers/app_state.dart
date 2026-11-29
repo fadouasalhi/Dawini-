@@ -1,0 +1,277 @@
+// lib/providers/app_state.dart
+// ─────────────────────────────────────────────────────────────────────────────
+// Dawini – Central application state (ChangeNotifier / Provider)
+//
+// This is the single source of truth for all in-memory data.
+// Screens call methods here and listen via context.watch<AppState>().
+// ─────────────────────────────────────────────────────────────────────────────
+
+import 'package:flutter/material.dart';
+import '../models/profile.dart';
+import '../models/medicine.dart';
+import '../models/dose_log.dart';
+import '../models/check_in.dart';
+import '../data/dummy_data.dart';
+
+// ── Text size enum ────────────────────────────────────────────────────────────
+
+/// Three accessibility text-size options (applied via textScaler).
+enum TextSizeOption { standard, large, extraLarge }
+
+extension TextSizeValue on TextSizeOption {
+  /// The scale factor passed to MediaQuery.textScaler.
+  double get scaleFactor {
+    switch (this) {
+      case TextSizeOption.standard:
+        return 1.0;
+      case TextSizeOption.large:
+        return 1.2;
+      case TextSizeOption.extraLarge:
+        return 1.4;
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case TextSizeOption.standard:
+        return 'Standard';
+      case TextSizeOption.large:
+        return 'Large';
+      case TextSizeOption.extraLarge:
+        return 'Extra Large';
+    }
+  }
+}
+
+// ── AppState ──────────────────────────────────────────────────────────────────
+
+/// The root ChangeNotifier that holds all Dawini state.
+///
+/// Widgets access it via:
+///   `context.watch<AppState>()` – rebuild on change
+///   `context.read<AppState>()` – one-shot read / method call
+class AppState extends ChangeNotifier {
+  // ── Core data lists ────────────────────────────────────────────────────────
+
+  /// All registered profiles (seed: Nadia + Mama).
+  final List<Profile> _profiles = List.from(seedProfiles);
+
+  /// All medicines across all profiles.
+  final List<Medicine> _medicines = List.from(seedMedicines);
+
+  /// All dose-log entries (30 days of history + today pending).
+  final List<DoseLog> _doseLogs = List.from(seedDoseLogs);
+
+  /// All daily check-in entries.
+  final List<CheckIn> _checkIns = List.from(seedCheckIns);
+
+  // ── App settings ───────────────────────────────────────────────────────────
+
+  /// The currently active profile (defaults to Mama so the demo is rich).
+  Profile _activeProfile = seedProfiles[1]; // Mama
+
+  /// UI locale: 'en' (English, LTR) or 'ar' (Arabic, RTL).
+  Locale _locale = const Locale('en');
+
+  /// Text-size accessibility setting.
+  TextSizeOption _textSize = TextSizeOption.standard;
+
+  // ── Public read-only accessors ─────────────────────────────────────────────
+
+  List<Profile>  get profiles   => List.unmodifiable(_profiles);
+  List<Medicine> get medicines  => List.unmodifiable(_medicines);
+  List<DoseLog>  get doseLogs   => List.unmodifiable(_doseLogs);
+  List<CheckIn>  get checkIns   => List.unmodifiable(_checkIns);
+  Profile        get activeProfile => _activeProfile;
+  Locale         get locale     => _locale;
+  TextSizeOption get textSize   => _textSize;
+
+  /// Medicines that belong to the currently active profile.
+  List<Medicine> get activeMedicines =>
+      _medicines.where((m) => m.profileId == _activeProfile.id).toList();
+
+  /// Dose logs that belong to the currently active profile's medicines.
+  List<DoseLog> get activeDoseLogs {
+    final ids = activeMedicines.map((m) => m.id).toSet();
+    return _doseLogs.where((l) => ids.contains(l.medicineId)).toList();
+  }
+
+  // ── Profile management ─────────────────────────────────────────────────────
+
+  /// Switch the active profile to [profile].
+  void switchProfile(Profile profile) {
+    _activeProfile = profile;
+    notifyListeners();
+  }
+
+  /// Add a brand-new profile.
+  void addProfile(Profile profile) {
+    _profiles.add(profile);
+    notifyListeners();
+  }
+
+  // ── Medicine management ────────────────────────────────────────────────────
+
+  /// Add a new medicine to the list.
+  void addMedicine(Medicine medicine) {
+    _medicines.add(medicine);
+    notifyListeners();
+  }
+
+  /// Replace an existing medicine (matched by id) with [updated].
+  void updateMedicine(Medicine updated) {
+    final idx = _medicines.indexWhere((m) => m.id == updated.id);
+    if (idx != -1) {
+      _medicines[idx] = updated;
+      notifyListeners();
+    }
+  }
+
+  /// Remove a medicine and its associated dose logs.
+  void deleteMedicine(String medicineId) {
+    _medicines.removeWhere((m) => m.id == medicineId);
+    _doseLogs.removeWhere((l) => l.medicineId == medicineId);
+    notifyListeners();
+  }
+
+  // ── Dose log management ────────────────────────────────────────────────────
+
+  /// Mark a pending dose as [DoseStatus.taken].
+  ///
+  /// Also decrements [pillsLeft] on the matching medicine.
+  void markDoseTaken({
+    required String medicineId,
+    required TimeOfDay scheduledTime,
+    required DateTime date,
+  }) {
+    final log = _findOrCreateLog(
+      medicineId: medicineId,
+      scheduledTime: scheduledTime,
+      date: date,
+    );
+    log.status = DoseStatus.taken;
+
+    // Decrement stock
+    final idx = _medicines.indexWhere((m) => m.id == medicineId);
+    if (idx != -1) {
+      final med = _medicines[idx];
+      if (med.pillsLeft > 0) {
+        _medicines[idx] = med.copyWith(
+          pillsLeft: med.pillsLeft - med.pillsPerDose,
+        );
+      }
+    }
+
+    notifyListeners();
+  }
+
+  /// Mark a dose as [DoseStatus.skipped].
+  void skipDose({
+    required String medicineId,
+    required TimeOfDay scheduledTime,
+    required DateTime date,
+  }) {
+    final log = _findOrCreateLog(
+      medicineId: medicineId,
+      scheduledTime: scheduledTime,
+      date: date,
+    );
+    log.status = DoseStatus.skipped;
+    notifyListeners();
+  }
+
+  /// Find an existing log entry for the given medicine/time/date, or create one.
+  DoseLog _findOrCreateLog({
+    required String medicineId,
+    required TimeOfDay scheduledTime,
+    required DateTime date,
+  }) {
+    final existing = _doseLogs.where((l) {
+      return l.medicineId == medicineId &&
+          l.scheduledTime.hour == scheduledTime.hour &&
+          l.scheduledTime.minute == scheduledTime.minute &&
+          l.date.year == date.year &&
+          l.date.month == date.month &&
+          l.date.day == date.day;
+    }).firstOrNull;
+
+    if (existing != null) return existing;
+
+    // Create a new entry on-the-fly (edge case: reminder arrived without a seed log)
+    final newLog = DoseLog(
+      medicineId: medicineId,
+      scheduledTime: scheduledTime,
+      status: DoseStatus.pending,
+      date: date,
+    );
+    _doseLogs.add(newLog);
+    return newLog;
+  }
+
+  // ── Check-in management ────────────────────────────────────────────────────
+
+  /// Add a new daily check-in record.
+  ///
+  /// Replaces any existing check-in for the same date.
+  void addCheckIn(CheckIn checkIn) {
+    // Remove old entry for the same date if present
+    _checkIns.removeWhere(
+      (c) =>
+          c.date.year == checkIn.date.year &&
+          c.date.month == checkIn.date.month &&
+          c.date.day == checkIn.date.day,
+    );
+    _checkIns.add(checkIn);
+    // Sort descending so the latest check-in is first
+    _checkIns.sort((a, b) => b.date.compareTo(a.date));
+    notifyListeners();
+  }
+
+  // ── Locale & text size ─────────────────────────────────────────────────────
+
+  /// Switch the UI language.  Accepts 'en' or 'ar'.
+  void setLocale(Locale locale) {
+    _locale = locale;
+    notifyListeners();
+  }
+
+  /// Change the accessibility text-size setting.
+  void setTextSize(TextSizeOption size) {
+    _textSize = size;
+    notifyListeners();
+  }
+
+  // ── Convenience queries ────────────────────────────────────────────────────
+
+  /// Today's pending dose logs for the active profile's medicines.
+  List<DoseLog> get todayPendingLogs {
+    final today = DateTime.now();
+    return activeDoseLogs
+        .where(
+          (l) =>
+              l.status == DoseStatus.pending &&
+              l.date.year == today.year &&
+              l.date.month == today.month &&
+              l.date.day == today.day,
+        )
+        .toList();
+  }
+
+  /// Medicines that expire within the next [days] days (default 14).
+  List<Medicine> expiringSoon({int days = 14}) =>
+      activeMedicines.where((m) => m.expiresWithin(days)).toList();
+
+  /// Adherence percentage for the last [days] days (taken + late / total non-pending).
+  double adherencePercent({int days = 30}) {
+    final cutoff = DateTime.now().subtract(Duration(days: days));
+    final relevant = activeDoseLogs
+        .where((l) => l.date.isAfter(cutoff) && l.status != DoseStatus.pending)
+        .toList();
+    if (relevant.isEmpty) return 0;
+    final good = relevant
+        .where((l) =>
+            l.status == DoseStatus.taken || l.status == DoseStatus.late)
+        .length;
+    return good / relevant.length * 100;
+  }
+}
