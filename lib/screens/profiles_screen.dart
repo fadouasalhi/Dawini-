@@ -6,6 +6,7 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../l10n/strings.dart';
 import '../widgets/profile_avatar.dart';
+import 'settings_screen.dart';
 
 /// Profiles screen – full implementation in Phase 2.
 class ProfilesScreen extends StatelessWidget {
@@ -16,7 +17,21 @@ class ProfilesScreen extends StatelessWidget {
     final state = context.watch<AppState>();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(context.tr('profiles_title'))),
+      appBar: AppBar(
+        title: Text(context.tr('profiles_title')),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_rounded),
+            tooltip: context.tr('settings_title'),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: state.profiles.map((profile) {

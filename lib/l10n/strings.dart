@@ -37,18 +37,36 @@ const Map<String, Map<String, String>> _strings = {
   'lang_english':        {'en': 'English', 'ar': 'الإنجليزية'},
   'lang_arabic':         {'en': 'Arabic / العربية', 'ar': 'العربية / Arabic'},
   'lang_continue':       {'en': 'Continue', 'ar': 'متابعة'},
+  'lang_choose_title':   {'en': 'Choose your language', 'ar': 'اختر لغتك'},
+  'lang_subtitle':       {'en': 'You can change this later in Settings.', 'ar': 'يمكنك تغيير هذا لاحقاً من الإعدادات.'},
+  'lang_card_en':        {'en': 'English', 'ar': 'English'},
+  'lang_card_ar':        {'en': 'العربية', 'ar': 'العربية'},
 
   // ── Welcome screen (screen 2) ──────────────────────────────────────────────
   'welcome_title':       {'en': 'Welcome to Dawini', 'ar': 'مرحباً بك في دواءِني'},
   'welcome_subtitle':    {'en': 'Your personal medicine companion', 'ar': 'رفيقك الشخصي لإدارة الدواء'},
   'welcome_get_started': {'en': 'Get Started', 'ar': 'ابدأ الآن'},
   'welcome_care_for':    {'en': 'Care for a family member', 'ar': 'الاهتمام بأحد أفراد العائلة'},
+  'welcome_step':        {'en': 'STEP 2 OF 2', 'ar': 'الخطوة 2 من 2'},
+  'welcome_how_use':     {'en': 'How will you use Dawini?', 'ar': 'كيف ستستخدم دواءِني؟'},
+  'welcome_choose_option': {'en': 'Choose the option that fits you best.', 'ar': 'اختر الخيار الأنسب لك.'},
+  'welcome_take_meds':   {'en': 'I take medicines', 'ar': 'أتناول الأدوية'},
+  'welcome_take_meds_sub': {'en': 'Remind me about my own doses', 'ar': 'ذكّرني بمواعيد جرعاتي'},
+  'welcome_care_someone': {'en': 'I care for someone', 'ar': 'أرعى شخصاً آخر'},
+  'welcome_care_someone_sub': {'en': 'Help a family member stay on track', 'ar': 'ساعد أحد أفراد العائلة على الالتزام'},
+  'welcome_privacy_note': {'en': 'Your data stays on your phone. No password or email needed.', 'ar': 'تبقى بياناتك على هاتفك. لا حاجة لكلمة مرور أو بريد إلكتروني.'},
 
   // ── Care-for screen (screen 3) ─────────────────────────────────────────────
   'care_title':          {'en': 'Who are you caring for?', 'ar': 'عمّن تهتم؟'},
   'care_add_name':       {'en': 'Full name', 'ar': 'الاسم الكامل'},
   'care_relationship':   {'en': 'Relationship', 'ar': 'صلة القرابة'},
   'care_consent':        {'en': 'This person has given consent to manage their medicines.', 'ar': 'وافق هذا الشخص على إدارة أدويته.'},
+  'care_add_profile_title': {'en': 'Add care profile', 'ar': 'إضافة ملف رعاية'},
+  'care_who_help':       {'en': 'Who will you help with medicines?', 'ar': 'من ستساعد في تناول الأدوية؟'},
+  'care_change_photo':   {'en': 'Change photo', 'ar': 'تغيير الصورة'},
+  'care_name_label':     {'en': 'Name', 'ar': 'الاسم'},
+  'care_name_hint':      {'en': 'Enter their name', 'ar': 'أدخل الاسم'},
+  'care_name_required':  {'en': 'Please enter a name', 'ar': 'يرجى إدخال الاسم'},
 
   // ── Bottom navigation bar ──────────────────────────────────────────────────
   'nav_home':            {'en': 'Home', 'ar': 'الرئيسية'},
@@ -154,6 +172,13 @@ const Map<String, Map<String, String>> _strings = {
   'settings_text_xlarge':{'en': 'Extra Large', 'ar': 'كبير جداً'},
   'settings_about':      {'en': 'About Dawini', 'ar': 'عن دواءِني'},
   'settings_version':    {'en': 'Version 1.0.0', 'ar': 'الإصدار 1.0.0'},
+  'settings_preview_label': {'en': 'Preview', 'ar': 'معاينة'},
+  'settings_preview_text': {'en': 'Take 1 tablet now', 'ar': 'تناول حبة واحدة الآن'},
+  'settings_privacy_title': {'en': 'Your records stay on this phone.', 'ar': 'تبقى سجلاتك على هذا الهاتف.'},
+  'settings_privacy_body': {'en': 'Dawini works offline. It does not send your medicine or health records to an online account.', 'ar': 'يعمل دواءِني دون اتصال بالإنترنت. لا يرسل أدويتك أو سجلاتك الصحية إلى أي حساب عبر الإنترنت.'},
+  'settings_important_title': {'en': 'Not medical advice.', 'ar': 'ليس استشارة طبية.'},
+  'settings_important_body': {'en': 'Dawini stores your records and reminds you. It does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
+  'settings_footer':     {'en': 'Dawini - Version 1.0', 'ar': 'دواءِني - الإصدار 1.0'},
 
   // ── Dose status labels ─────────────────────────────────────────────────────
   'status_taken':        {'en': 'Taken', 'ar': 'تُناول'},
