@@ -6,6 +6,8 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/primary_button.dart';
+import 'doctors_list_screen.dart';
 
 class _ChatEntry {
   final bool isUser;
@@ -175,6 +177,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           ),
                           const SizedBox(height: 8),
                         ],
+                        const SizedBox(height: 6),
+                        PrimaryButton(
+                          label: context.tr('tele_talk_doctor'),
+                          icon: Icons.medical_services_outlined,
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const DoctorsListScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),

@@ -13,6 +13,7 @@ import '../widgets/info_tile.dart';
 import '../widgets/profile_avatar.dart';
 import 'assistant_screen.dart';
 import 'care_profile_screen.dart';
+import 'my_consultations_screen.dart';
 import 'settings_screen.dart';
 
 /// Profiles & settings hub tab.
@@ -147,19 +148,37 @@ class ProfilesScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: AppColors.line, width: 1),
                 ),
-                child: InfoTile(
-                  icon: Icons.favorite_rounded,
-                  iconColor: AppColors.pinkAccent,
-                  label: context.tr('assistant_app_title'),
-                  value: context.tr('profiles_assistant_sub'),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AssistantScreen(),
-                      ),
-                    );
-                  },
+                child: Column(
+                  children: [
+                    InfoTile(
+                      icon: Icons.favorite_rounded,
+                      iconColor: AppColors.pinkAccent,
+                      label: context.tr('assistant_app_title'),
+                      value: context.tr('profiles_assistant_sub'),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AssistantScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1, color: AppColors.line),
+                    InfoTile(
+                      icon: Icons.medical_services_outlined,
+                      iconColor: AppColors.primary,
+                      label: context.tr('tele_my_consults'),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MyConsultationsScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
 

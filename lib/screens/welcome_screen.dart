@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import 'care_profile_screen.dart';
+import 'doctor_login_screen.dart';
 import 'nav_shell.dart';
 
 /// Second onboarding screen where the user picks how they will use Dawini.
@@ -84,7 +85,24 @@ class WelcomeScreen extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
+                _RoleChoiceCard(
+                  icon: Icons.medical_services_rounded,
+                  iconBg: AppColors.greenSoft,
+                  iconColor: AppColors.green,
+                  title: context.tr('welcome_i_am_doctor'),
+                  subtitle: context.tr('welcome_doctor_sub'),
+                  cardBg: AppColors.surface,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DoctorLoginScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 28),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
