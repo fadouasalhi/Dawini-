@@ -23,7 +23,9 @@ class _ChatEntry {
 
 /// Offline safety assistant screen with fixed questions only.
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key});
+  final bool showBackButton;
+
+  const AssistantScreen({super.key, this.showBackButton = false});
 
   @override
   State<AssistantScreen> createState() => _AssistantScreenState();
@@ -75,7 +77,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
+        automaticallyImplyLeading: widget.showBackButton,
+        titleSpacing: widget.showBackButton ? 0 : 20,
         title: Row(
           children: [
             // Avatar 44px radius 15 with assistantAvatarGradient

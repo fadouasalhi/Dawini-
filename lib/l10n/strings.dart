@@ -377,6 +377,7 @@ const Map<String, Map<String, String>> _strings = {
   'doc_specialty':       {'en': 'Specialty', 'ar': 'التخصص'},
   'doc_price':           {'en': 'Consultation price (DZD)', 'ar': 'سعر الاستشارة (دج)'},
   'doc_languages_label': {'en': 'Languages (comma separated)', 'ar': 'اللغات (مفصولة بفاصلة)'},
+  'nav_assistant':       {'en': 'Assistant', 'ar': 'المساعد'},
 };
 
 // ── Lookup helper ──────────────────────────────────────────────────────────────
