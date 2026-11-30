@@ -1,8 +1,6 @@
 // lib/screens/history_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 11: Health History
-// Displays period tabs (7 days / 30 days / 3 months), a dark-blue adherence
-// summary card, a Medicine Calendar grid, and a Blood Glucose fl_chart.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -56,7 +54,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Header + Export button ─────────────────────────────────
               Row(
                 children: [
                   Expanded(
@@ -67,8 +64,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           context.trArgs(
                               'history_records_for', {'name': profile.name}),
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.tealStart,
-                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -93,57 +90,52 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     icon: const Icon(Icons.file_upload_outlined),
                     tooltip: context.tr('export_title'),
                     style: IconButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.primary,
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.primaryDark,
+                      side: const BorderSide(color: AppColors.line),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
 
-              // ── Period segmented tabs ──────────────────────────────────
               _PeriodTabs(
                 selectedDays: _selectedDays,
                 onChanged: (d) => setState(() => _selectedDays = d),
               ),
               const SizedBox(height: 18),
 
-              // ── Dark blue summary card ─────────────────────────────────
+              // Summary card: primaryDark, radius 15, white text, number 38px w900
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.tealEnd],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withAlpha(65),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(15),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       dateRangeText,
-                      style:
-                          AppTextStyles.caption.copyWith(color: Colors.white70),
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.white70),
                     ),
                     const SizedBox(height: 6),
+                    Text(
+                      '${stats.taken}',
+                      style: AppTextStyles.displayTitle.copyWith(
+                        color: AppColors.surface,
+                        fontSize: 38,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                     Text(
                       context.trArgs('history_doses_taken_summary', {
                         'taken': '${stats.taken}',
                         'total': '${stats.total}',
                       }),
-                      style: AppTextStyles.displayTitle.copyWith(
-                        color: Colors.white,
-                        fontSize: 22,
-                      ),
+                      style: AppTextStyles.subheading
+                          .copyWith(color: AppColors.white70),
                     ),
                     const SizedBox(height: 14),
                     ClipRRect(
@@ -151,9 +143,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 10,
-                        backgroundColor: Colors.white24,
-                        valueColor:
-                            const AlwaysStoppedAnimation<Color>(Colors.white),
+                        backgroundColor: AppColors.whiteOverlay,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.progressFill),
                       ),
                     ),
                   ],
@@ -161,11 +153,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
               const SizedBox(height: 18),
 
-              // ── Medicine calendar card ─────────────────────────────────
               MedicineCalendarCard(days: calendarDays),
               const SizedBox(height: 18),
-
-              // ── Blood glucose chart card ───────────────────────────────
               GlucoseChartCard(checkIns: checkIns, locale: locale),
               const SizedBox(height: 12),
             ],
@@ -175,8 +164,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 }
-
-// ── Helper widget ─────────────────────────────────────────────────────────────
 
 class _PeriodTabs extends StatelessWidget {
   final int selectedDays;
@@ -196,11 +183,10 @@ class _PeriodTabs extends StatelessWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
+        color: AppColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: options.map((opt) {
@@ -208,12 +194,24 @@ class _PeriodTabs extends StatelessWidget {
           return Expanded(
             child: InkWell(
               onTap: () => onChanged(opt.$1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  color: isSelected
+                      ? AppColors.surface
+                      : AppColors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: isSelected
+                      ? const [
+                          BoxShadow(
+                            color: AppColors.shadowSoft,
+                            blurRadius: 6,
+                            offset: Offset(0, 2),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Text(
                   opt.$2,
@@ -221,7 +219,8 @@ class _PeriodTabs extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption.copyWith(
-                    color: isSelected ? Colors.white : AppColors.textDark,
+                    color:
+                        isSelected ? AppColors.primaryDark : AppColors.muted,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

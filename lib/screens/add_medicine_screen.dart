@@ -1,8 +1,6 @@
 // lib/screens/add_medicine_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 5: Add / Edit Medicine
-// Supports creating a new medicine for the active profile or editing an
-// existing one when [existingMedicine] is provided.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -164,24 +162,26 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ── Blue info banner ──────────────────────────────────────
+                // Blue guidance banner (primarySoft fill, primaryDark text, radius 12, 16px w700)
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(22),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.primary.withAlpha(70)),
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.info_outline_rounded,
-                          color: AppColors.primary),
+                          color: AppColors.primaryDark),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           context.tr('add_med_banner'),
-                          style: AppTextStyles.body
-                              .copyWith(color: AppColors.primary),
+                          style: AppTextStyles.subheading.copyWith(
+                            color: AppColors.primaryDark,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -189,18 +189,18 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Photo placeholder ─────────────────────────────────────
+                // Dashed 2px photoBoxBorder, pinkTint fill, radius 16, camera circle 64px in primary
                 _PhotoPickerPlaceholder(
                   hasPhoto: _hasPhoto,
                   onTap: () => setState(() => _hasPhoto = !_hasPhoto),
                 ),
                 const SizedBox(height: 18),
 
-                // ── Name & Dose ───────────────────────────────────────────
                 Text(context.tr('med_name'), style: AppTextStyles.subheading),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _nameController,
+                  style: AppTextStyles.inputText,
                   decoration: InputDecoration(hintText: context.tr('med_name')),
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? context.tr('add_med_name_err')
@@ -212,6 +212,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _doseController,
+                  style: AppTextStyles.inputText,
                   decoration: InputDecoration(hintText: context.tr('med_dose')),
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? context.tr('add_med_dose_err')
@@ -219,7 +220,6 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Pills per dose stepper ────────────────────────────────
                 _PillsStepperRow(
                   label: context.tr('med_pills_per_dose'),
                   value: _pillsPerDose,
@@ -232,7 +232,6 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Times of day ──────────────────────────────────────────
                 Text(context.tr('med_times'), style: AppTextStyles.subheading),
                 const SizedBox(height: 8),
                 Wrap(
@@ -243,14 +242,20 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                       InputChip(
                         label: Text(_formatTime(_times[i])),
                         onDeleted: () => setState(() => _times.removeAt(i)),
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.primarySoft,
                         side: const BorderSide(color: AppColors.primary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
                       ),
                     ActionChip(
                       label: Text(context.tr('med_add_time')),
                       onPressed: _pickTime,
-                      backgroundColor: AppColors.tealStart.withAlpha(22),
-                      side: const BorderSide(color: AppColors.tealStart),
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
                     ),
                   ],
                 ),
@@ -258,13 +263,12 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                   const SizedBox(height: 6),
                   Text(
                     _timesError!,
-                    style: AppTextStyles.caption
-                        .copyWith(color: AppColors.missed),
+                    style:
+                        AppTextStyles.caption.copyWith(color: AppColors.red),
                   ),
                 ],
                 const SizedBox(height: 16),
 
-                // ── 7 weekday circles ─────────────────────────────────────
                 Text(context.tr('med_weekdays'),
                     style: AppTextStyles.subheading),
                 const SizedBox(height: 8),
@@ -275,29 +279,30 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Pharmacist note ───────────────────────────────────────
                 Text(context.tr('med_note'), style: AppTextStyles.subheading),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _noteController,
+                  style: AppTextStyles.inputText,
                   maxLines: 2,
                   decoration: InputDecoration(hintText: context.tr('med_note')),
                 ),
                 const SizedBox(height: 16),
 
-                // ── Expiry date ───────────────────────────────────────────
                 Text(context.tr('med_expiry'), style: AppTextStyles.subheading),
                 const SizedBox(height: 6),
                 InkWell(
                   onTap: _pickExpiryDate,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(10),
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
+                        horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.divider),
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border:
+                          Border.all(color: AppColors.inputBorder, width: 1.5),
                     ),
                     child: Row(
                       children: [
@@ -305,21 +310,22 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                             color: AppColors.primary, size: 20),
                         const SizedBox(width: 12),
                         Expanded(
-                            child: Text(dateText, style: AppTextStyles.body)),
+                          child: Text(dateText, style: AppTextStyles.inputText),
+                        ),
                         const Icon(Icons.edit_calendar_rounded,
-                            color: AppColors.textSecondary, size: 20),
+                            color: AppColors.muted, size: 20),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
 
-                // ── Pills left ────────────────────────────────────────────
                 Text(context.tr('med_pills_left'),
                     style: AppTextStyles.subheading),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _pillsLeftController,
+                  style: AppTextStyles.inputText,
                   keyboardType: TextInputType.number,
                   decoration:
                       InputDecoration(hintText: context.tr('med_pills_left')),
@@ -333,7 +339,6 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // ── Save button ───────────────────────────────────────────
                 PrimaryButton(
                   label: context.tr('save'),
                   icon: Icons.check_rounded,
@@ -356,8 +361,6 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   }
 }
 
-// ── Helper widgets ────────────────────────────────────────────────────────────
-
 class _PhotoPickerPlaceholder extends StatelessWidget {
   final bool hasPhoto;
   final VoidCallback onTap;
@@ -371,61 +374,108 @@ class _PhotoPickerPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: hasPhoto ? AppColors.taken : AppColors.primary.withAlpha(90),
-            width: 1.5,
-          ),
+      borderRadius: BorderRadius.circular(16),
+      child: CustomPaint(
+        painter: _DashedRectPainter(
+          color: hasPhoto ? AppColors.green : AppColors.photoBoxBorder,
+          radius: 16,
+          strokeWidth: 2,
         ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: hasPhoto
-                  ? Image.asset(
-                      'assets/images/pills.jpg',
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => _iconBox(),
-                    )
-                  : _iconBox(),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.tr(hasPhoto
-                        ? 'add_med_photo_added'
-                        : 'add_med_photo_title'),
-                    style: AppTextStyles.subheading,
-                  ),
-                  Text(
-                    context.tr('add_med_photo_sub'),
-                    style: AppTextStyles.caption,
-                  ),
-                ],
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.pinkTint,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              ClipOval(
+                child: hasPhoto
+                    ? Image.asset(
+                        'assets/images/pills.jpg',
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            _cameraCircle(),
+                      )
+                    : _cameraCircle(),
               ),
-            ),
-          ],
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr(hasPhoto
+                          ? 'add_med_photo_added'
+                          : 'add_med_photo_title'),
+                      style: AppTextStyles.subheading,
+                    ),
+                    Text(
+                      context.tr('add_med_photo_sub'),
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _iconBox() => Container(
-        width: 56,
-        height: 56,
-        color: AppColors.softPink,
-        child: const Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+  Widget _cameraCircle() => Container(
+        width: 64,
+        height: 64,
+        decoration: const BoxDecoration(
+          color: AppColors.primary,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.add_a_photo_outlined,
+            color: AppColors.surface, size: 28),
       );
+}
+
+class _DashedRectPainter extends CustomPainter {
+  final Color color;
+  final double radius;
+  final double strokeWidth;
+
+  const _DashedRectPainter({
+    required this.color,
+    required this.radius,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+    for (final metric in path.computeMetrics()) {
+      double distance = 0;
+      const dash = 7.0;
+      const gap = 5.0;
+      while (distance < metric.length) {
+        final next = (distance + dash).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRectPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _PillsStepperRow extends StatelessWidget {
@@ -444,25 +494,47 @@ class _PillsStepperRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         children: [
           Expanded(child: Text(label, style: AppTextStyles.subheading)),
-          IconButton(
-            onPressed: onDecrement,
-            icon: const Icon(Icons.remove_circle_outline_rounded),
-            color: AppColors.primary,
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceSoft,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              onPressed: onDecrement,
+              icon: const Icon(Icons.remove_rounded),
+              color: AppColors.primaryDark,
+            ),
           ),
-          Text('$value', style: AppTextStyles.heading),
-          IconButton(
-            onPressed: onIncrement,
-            icon: const Icon(Icons.add_circle_outline_rounded),
-            color: AppColors.primary,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text('$value', style: AppTextStyles.heading),
+          ),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceSoft,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              onPressed: onIncrement,
+              icon: const Icon(Icons.add_rounded),
+              color: AppColors.primaryDark,
+            ),
           ),
         ],
       ),
@@ -494,22 +566,22 @@ class _WeekdayPicker extends StatelessWidget {
         final active = weekdays[i];
         return InkWell(
           onTap: () => onToggle(i),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(20),
           child: Container(
-            width: 42,
-            height: 42,
+            width: 39,
+            height: 39,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: active ? AppColors.tealStart : Colors.white,
+              color: active ? AppColors.primary : AppColors.surface,
               border: Border.all(
-                color: active ? AppColors.tealStart : AppColors.divider,
+                color: active ? AppColors.primary : AppColors.line,
               ),
             ),
             child: Text(
               context.tr(keys[i]),
               style: AppTextStyles.caption.copyWith(
-                color: active ? Colors.white : AppColors.textDark,
+                color: active ? AppColors.surface : AppColors.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),

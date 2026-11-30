@@ -1,8 +1,6 @@
 // lib/screens/home_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 4: Home
-// Shows the active profile header, Next Dose card, Today's Doses list,
-// expiry & low-stock alerts, Add Medicine button, and demo simulation buttons.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -37,7 +35,6 @@ class HomeScreen extends StatelessWidget {
     final expiring = state.expiringSoon(days: 30);
     final lowStock = state.lowStockMedicines(threshold: 10);
 
-    // Helper to look up a Medicine by id safely.
     Medicine? findMed(String id) =>
         medicines.where((m) => m.id == id).firstOrNull;
 
@@ -53,18 +50,25 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Header: avatar + greeting + profile name ─────────────────
+              // Home header: avatar 52px with 3px primarySoft ring, greeting 15px muted, name 22px w800
               InkWell(
                 onTap: onProfileTap,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      ProfileAvatar(
-                        profile: profile,
-                        size: 54,
-                        showBadge: true,
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.primarySoft,
+                        ),
+                        child: ProfileAvatar(
+                          profile: profile,
+                          size: 52,
+                          showBadge: true,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -74,19 +78,23 @@ class HomeScreen extends StatelessWidget {
                             Text(
                               _greeting(context),
                               style: AppTextStyles.body.copyWith(
-                                color: AppColors.textSecondary,
+                                fontSize: 15,
+                                color: AppColors.muted,
                               ),
                             ),
                             Text(
                               profile.name,
-                              style: AppTextStyles.displayTitle,
+                              style: AppTextStyles.heading.copyWith(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       const Icon(
                         Icons.chevron_right_rounded,
-                        color: AppColors.textSecondary,
+                        color: AppColors.muted,
                       ),
                     ],
                   ),
@@ -94,7 +102,6 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // ── Next dose large card ─────────────────────────────────────
               if (nextDose != null && nextMed != null) ...[
                 _NextDoseCard(
                   medicine: nextMed,
@@ -104,12 +111,8 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 18),
               ],
 
-              // ── Expiry alerts (within 30 days) ───────────────────────────
               for (final med in expiring) ...[
-                _AlertBanner(
-                  icon: Icons.event_busy_rounded,
-                  color: Colors.orange.shade800,
-                  background: Colors.orange.shade50,
+                _ExpiryAlertBanner(
                   title: context.tr('home_expiring_soon'),
                   subtitle: context.trArgs('home_expires_in_days', {
                     'name': med.name,
@@ -120,12 +123,8 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
               ],
 
-              // ── Running low alerts (<= 10 pills left) ────────────────────
               for (final med in lowStock) ...[
-                _AlertBanner(
-                  icon: Icons.inventory_2_outlined,
-                  color: AppColors.missed,
-                  background: AppColors.softPink,
+                _LowStockBanner(
                   title: context.tr('home_running_low_title'),
                   subtitle: context.trArgs('home_running_low_body', {
                     'name': med.name,
@@ -136,7 +135,6 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
               ],
 
-              // ── Today's doses list + counter ─────────────────────────────
               SectionCard(
                 title: context.tr('home_todays_doses'),
                 trailing: todayDoses.isEmpty
@@ -145,8 +143,8 @@ class HomeScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withAlpha(22),
-                          borderRadius: BorderRadius.circular(16),
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(13),
                         ),
                         child: Text(
                           context.trArgs('home_doses_progress', {
@@ -154,7 +152,7 @@ class HomeScreen extends StatelessWidget {
                             'total': '${todayDoses.length}',
                           }),
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.primaryDark,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -198,7 +196,6 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // ── Big blue "+ Add medicine" button ─────────────────────────
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.push(
@@ -212,16 +209,15 @@ class HomeScreen extends StatelessWidget {
                 label: Text(context.tr('home_add_medicine')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(56),
+                  foregroundColor: AppColors.surface,
+                  minimumSize: const Size.fromHeight(54),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(15),
                   ),
                 ),
               ),
               const SizedBox(height: 14),
 
-              // ── Demo simulation buttons ──────────────────────────────────
               if (demoMed != null)
                 Wrap(
                   spacing: 10,
@@ -244,10 +240,10 @@ class HomeScreen extends StatelessWidget {
                           size: 18),
                       label: Text(context.tr('home_sim_reminder')),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.tealStart,
-                        side: const BorderSide(color: AppColors.tealStart),
+                        foregroundColor: AppColors.buttonStart,
+                        side: const BorderSide(color: AppColors.buttonStart),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(13),
                         ),
                       ),
                     ),
@@ -266,10 +262,10 @@ class HomeScreen extends StatelessWidget {
                       icon: const Icon(Icons.lock_clock_outlined, size: 18),
                       label: Text(context.tr('home_sim_lockscreen')),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: AppColors.primaryDark,
                         side: const BorderSide(color: AppColors.primary),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(13),
                         ),
                       ),
                     ),
@@ -300,8 +296,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// ── Sub-widgets ───────────────────────────────────────────────────────────────
-
 class _NextDoseCard extends StatelessWidget {
   final Medicine medicine;
   final DoseLog doseLog;
@@ -322,99 +316,82 @@ class _NextDoseCard extends StatelessWidget {
             : 'home_evening_med';
     final pillsLabel = medicine.pillsPerDose == 1
         ? context.tr('home_tablet_single')
-        : context.trArgs('home_tablet_plural', {'count': '${medicine.pillsPerDose}'});
+        : context.trArgs(
+            'home_tablet_plural', {'count': '${medicine.pillsPerDose}'});
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: AppColors.tealGradient,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.tealStart.withAlpha(70),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          gradient: AppColors.nextDoseGradient,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.nextDoseBorder, width: 1),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.asset(
+                medicine.photoAsset ?? 'assets/images/pills.jpg',
+                height: 155,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  height: 155,
+                  color: AppColors.surface,
+                  child: const Icon(Icons.medication_rounded,
+                      color: AppColors.primary, size: 48),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  context.tr('home_next_dose'),
-                  style: AppTextStyles.subheading.copyWith(color: Colors.white70),
+                Expanded(
+                  child: Text(
+                    context.tr(periodKey).toUpperCase(),
+                    style: AppTextStyles.caption.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryDark,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(40),
-                    borderRadius: BorderRadius.circular(16),
+                    color: AppColors.pinkSoft,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     _formatTime(doseLog.scheduledTime),
                     style: AppTextStyles.subheading.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textOnPink,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    medicine.photoAsset ?? 'assets/images/pills.jpg',
-                    width: 64,
-                    height: 64,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 64,
-                      height: 64,
-                      color: Colors.white24,
-                      child: const Icon(Icons.medication_rounded,
-                          color: Colors.white, size: 34),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr(periodKey),
-                        style: AppTextStyles.caption.copyWith(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        medicine.name,
-                        style: AppTextStyles.displayTitle.copyWith(
-                          color: Colors.white,
-                          fontSize: 22,
-                        ),
-                      ),
-                      Text(
-                        '${medicine.dose} · $pillsLabel',
-                        style: AppTextStyles.body.copyWith(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            const SizedBox(height: 6),
+            Text(
+              medicine.name,
+              style: AppTextStyles.displayTitle.copyWith(
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${medicine.dose} · $pillsLabel',
+              style: AppTextStyles.body.copyWith(color: AppColors.primaryDark),
             ),
           ],
         ),
@@ -430,18 +407,12 @@ class _NextDoseCard extends StatelessWidget {
   }
 }
 
-class _AlertBanner extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color background;
+class _ExpiryAlertBanner extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
-  const _AlertBanner({
-    required this.icon,
-    required this.color,
-    required this.background,
+  const _ExpiryAlertBanner({
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -451,29 +422,90 @@ class _AlertBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: color.withAlpha(80)),
+          color: AppColors.alertSoft,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
-            Icon(icon, color: color, size: 26),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.event_busy_rounded,
+                  color: AppColors.pinkAccent, size: 20),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: AppTextStyles.subheading.copyWith(color: color)),
-                  Text(subtitle, style: AppTextStyles.body),
+                      style: AppTextStyles.subheading
+                          .copyWith(color: AppColors.textOnAlert)),
+                  Text(subtitle,
+                      style: AppTextStyles.body
+                          .copyWith(color: AppColors.textOnAlert)),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: color),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.textOnAlert),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LowStockBanner extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _LowStockBanner({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.pinkSoft,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.inventory_2_outlined,
+                color: AppColors.textOnPinkDark, size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: AppTextStyles.subheading
+                          .copyWith(color: AppColors.textOnPinkDark)),
+                  Text(subtitle,
+                      style: AppTextStyles.body
+                          .copyWith(color: AppColors.textOnPinkDark)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.textOnPinkDark),
           ],
         ),
       ),

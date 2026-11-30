@@ -1,8 +1,6 @@
 // lib/screens/language_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 1: Language Selection
-// Lets the user pick English (LTR) or Arabic (RTL) on first launch.
-// Changing the language updates AppState immediately.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -23,117 +21,106 @@ class LanguageScreen extends StatelessWidget {
     final currentLang = state.locale.languageCode;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-
-              // ── Dawini logo & brand title ───────────────────────────────
-              Center(
-                child: Column(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.onboardingGradient,
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
+                // Logo square 38px radius 12 rotated -5deg + title
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.tealGradient,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.tealStart.withAlpha(60),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.medication_rounded,
-                        color: Colors.white,
-                        size: 40,
+                    Transform.rotate(
+                      angle: -5 * 3.14159265 / 180,
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.medication_rounded,
+                          color: AppColors.surface,
+                          size: 22,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(width: 10),
                     Text(
                       context.tr('app_name'),
                       style: AppTextStyles.displayTitle.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.primaryDark,
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 28),
 
-              const SizedBox(height: 32),
-
-              // ── Globe icon + heading ────────────────────────────────────
-              Center(
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(25),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.language_rounded,
-                    color: AppColors.primary,
-                    size: 30,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.tr('lang_choose_title'),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.displayTitle,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.tr('lang_subtitle'),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              // ── Selectable language cards ───────────────────────────────
-              _LanguageOptionCard(
-                label: context.tr('lang_card_en'),
-                isSelected: currentLang == 'en',
-                onTap: () =>
-                    context.read<AppState>().setLocale(const Locale('en')),
-              ),
-              const SizedBox(height: 14),
-              _LanguageOptionCard(
-                label: context.tr('lang_card_ar'),
-                isSelected: currentLang == 'ar',
-                onTap: () =>
-                    context.read<AppState>().setLocale(const Locale('ar')),
-              ),
-
-              const SizedBox(height: 36),
-
-              // ── Continue button ─────────────────────────────────────────
-              PrimaryButton(
-                label: context.tr('lang_continue'),
-                icon: Icons.arrow_forward_rounded,
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const WelcomeScreen(),
+                // Illustration box 108px radius 30 with illustrationGradient
+                Center(
+                  child: Container(
+                    width: 108,
+                    height: 108,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.illustrationGradient,
+                      borderRadius: BorderRadius.circular(30),
                     ),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
+                    child: const Icon(
+                      Icons.language_rounded,
+                      color: AppColors.primary,
+                      size: 50,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  context.tr('lang_choose_title'),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.displayTitle,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  context.tr('lang_subtitle'),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(color: AppColors.muted),
+                ),
+                const SizedBox(height: 28),
+                _LanguageOptionCard(
+                  label: context.tr('lang_card_en'),
+                  isSelected: currentLang == 'en',
+                  onTap: () =>
+                      context.read<AppState>().setLocale(const Locale('en')),
+                ),
+                const SizedBox(height: 14),
+                _LanguageOptionCard(
+                  label: context.tr('lang_card_ar'),
+                  isSelected: currentLang == 'ar',
+                  onTap: () =>
+                      context.read<AppState>().setLocale(const Locale('ar')),
+                ),
+                const SizedBox(height: 32),
+                PrimaryButton(
+                  label: context.tr('lang_continue'),
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const WelcomeScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),
@@ -141,9 +128,6 @@ class LanguageScreen extends StatelessWidget {
   }
 }
 
-// ── Helper widget ─────────────────────────────────────────────────────────────
-
-/// A large, accessible card for selecting a language.
 class _LanguageOptionCard extends StatelessWidget {
   final String label;
   final bool isSelected;
@@ -159,24 +143,19 @@ class _LanguageOptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        constraints: const BoxConstraints(minHeight: 78),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withAlpha(18) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color:
+              isSelected ? AppColors.selectedLanguageCard : AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.divider,
-            width: isSelected ? 2.5 : 1.5,
+            color: isSelected ? AppColors.primary : AppColors.line,
+            width: 2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withAlpha(18),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -184,17 +163,33 @@ class _LanguageOptionCard extends StatelessWidget {
               child: Text(
                 label,
                 style: AppTextStyles.heading.copyWith(
-                  color: isSelected ? AppColors.primary : AppColors.textDark,
+                  color: isSelected ? AppColors.primaryDark : AppColors.ink,
                 ),
               ),
             ),
-            Icon(
-              isSelected
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: isSelected ? AppColors.tealStart : AppColors.textSecondary,
-              size: 28,
-            ),
+            if (isSelected)
+              Container(
+                width: 28,
+                height: 28,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: AppColors.surface,
+                  size: 18,
+                ),
+              )
+            else
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.line, width: 2),
+                ),
+              ),
           ],
         ),
       ),
