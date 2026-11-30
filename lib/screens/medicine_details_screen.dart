@@ -1,7 +1,4 @@
-// lib/screens/medicine_details_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 6: Medicine Details
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\medicine_details_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -11,11 +8,11 @@ import '../models/medicine.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
+import '../widgets/medicine_image.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 import 'add_medicine_screen.dart';
 
-/// Displays full details and 7-day history for a single [Medicine].
 class MedicineDetailsScreen extends StatelessWidget {
   final Medicine medicine;
 
@@ -48,25 +45,14 @@ class MedicineDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Hero photo height 190, radius 20, white "For <name>" pill with primaryDark text
               Stack(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      med.photoAsset ?? 'assets/images/pills.jpg',
-                      height: 190,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        height: 190,
-                        color: AppColors.pinkTint,
-                        child: const Center(
-                          child: Icon(Icons.medication_rounded,
-                              size: 64, color: AppColors.primary),
-                        ),
-                      ),
-                    ),
+                  MedicineImage(
+                    photoBytes: med.photoBytes,
+                    photoAsset: med.photoAsset ?? 'assets/images/pills.jpg',
+                    height: 190,
+                    width: double.infinity,
+                    radius: 20,
                   ),
                   PositionedDirectional(
                     top: 12,
@@ -108,7 +94,6 @@ class MedicineDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
-              // Info tiles: surfaceSoft, 1px line border, radius 13, primary icon
               _StyledInfoBox(
                 child: InfoTile(
                   icon: Icons.access_time_rounded,
@@ -210,7 +195,6 @@ class MedicineDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Delete: white, 1.5px deleteBorder, red 15px w900 text, radius 15
               OutlinedButton.icon(
                 onPressed: () => _confirmDelete(context, med),
                 icon: const Icon(Icons.delete_outline_rounded),

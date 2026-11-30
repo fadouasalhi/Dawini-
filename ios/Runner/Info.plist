@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Dawini needs camera access to take a photo of your medicine.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Dawini needs photo library access to choose a medicine photo.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

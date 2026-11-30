@@ -1,18 +1,17 @@
-// lib/screens/add_medicine_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 5: Add / Edit Medicine
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\add_medicine_screen.dart
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/medicine_image.dart';
 import '../widgets/primary_button.dart';
 
-/// Form screen to add a new medicine or edit an existing medicine.
 class AddMedicineScreen extends StatefulWidget {
   final Medicine? existingMedicine;
 
@@ -33,10 +32,13 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   late List<TimeOfDay> _times;
   late List<bool> _weekdays;
   late DateTime _expiryDate;
-  bool _hasPhoto = false;
+  Uint8List? _photoBytes;
+  String? _photoAsset;
   String? _timesError;
 
   bool get _isEditing => widget.existingMedicine != null;
+  bool get _hasPhoto =>
+      _photoBytes != null || (_photoAsset != null && _photoAsset!.isNotEmpty);
 
   @override
   void initState() {
@@ -55,7 +57,78 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     _weekdays = med != null ? List.from(med.weekdays) : List.filled(7, true);
     _expiryDate =
         med?.expiryDate ?? DateTime.now().add(const Duration(days: 180));
-    _hasPhoto = med?.photoAsset != null;
+    _photoBytes = med?.photoBytes;
+    _photoAsset = med?.photoAsset;
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1024,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() => _photoBytes = bytes);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('photo_error'))),
+      );
+    }
+  }
+
+  void _showPhotoSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!kIsWeb)
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined,
+                    color: AppColors.primary),
+                title: Text(context.tr('photo_take')),
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _pickImage(ImageSource.camera);
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined,
+                  color: AppColors.primary),
+              title: Text(context.tr('photo_gallery')),
+              onTap: () {
+                Navigator.pop(sheetCtx);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            if (_hasPhoto)
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded,
+                    color: AppColors.red),
+                title: Text(
+                  context.tr('photo_remove'),
+                  style: const TextStyle(color: AppColors.red),
+                ),
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  setState(() {
+                    _photoBytes = null;
+                    _photoAsset = null;
+                  });
+                },
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -104,7 +177,6 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
     final state = context.read<AppState>();
     final pillsLeft = int.parse(_pillsLeftController.text.trim());
-    final photo = _hasPhoto ? 'assets/images/pills.jpg' : null;
 
     if (_isEditing) {
       final updated = widget.existingMedicine!.copyWith(
@@ -116,7 +188,9 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         pharmacistNote: _noteController.text.trim(),
         expiryDate: _expiryDate,
         pillsLeft: pillsLeft,
-        photoAsset: photo ?? widget.existingMedicine!.photoAsset,
+        photoAsset: _photoAsset ?? widget.existingMedicine!.photoAsset,
+        photoBytes: _photoBytes,
+        clearPhotoBytes: _photoBytes == null,
       );
       state.updateMedicine(updated);
     } else {
@@ -131,7 +205,8 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         pharmacistNote: _noteController.text.trim(),
         expiryDate: _expiryDate,
         pillsLeft: pillsLeft,
-        photoAsset: photo ?? 'assets/images/pills.jpg',
+        photoAsset: _photoAsset ?? 'assets/images/pills.jpg',
+        photoBytes: _photoBytes,
       );
       state.addMedicine(created);
     }
@@ -162,7 +237,6 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Blue guidance banner (primarySoft fill, primaryDark text, radius 12, 16px w700)
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -189,10 +263,10 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Dashed 2px photoBoxBorder, pinkTint fill, radius 16, camera circle 64px in primary
                 _PhotoPickerPlaceholder(
-                  hasPhoto: _hasPhoto,
-                  onTap: () => setState(() => _hasPhoto = !_hasPhoto),
+                  photoBytes: _photoBytes,
+                  photoAsset: _photoAsset,
+                  onTap: _showPhotoSheet,
                 ),
                 const SizedBox(height: 18),
 
@@ -362,13 +436,18 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 }
 
 class _PhotoPickerPlaceholder extends StatelessWidget {
-  final bool hasPhoto;
+  final Uint8List? photoBytes;
+  final String? photoAsset;
   final VoidCallback onTap;
 
   const _PhotoPickerPlaceholder({
-    required this.hasPhoto,
+    required this.photoBytes,
+    required this.photoAsset,
     required this.onTap,
   });
+
+  bool get _hasPhoto =>
+      photoBytes != null || (photoAsset != null && photoAsset!.isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -377,7 +456,7 @@ class _PhotoPickerPlaceholder extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: CustomPaint(
         painter: _DashedRectPainter(
-          color: hasPhoto ? AppColors.green : AppColors.photoBoxBorder,
+          color: _hasPhoto ? AppColors.green : AppColors.photoBoxBorder,
           radius: 16,
           strokeWidth: 2,
         ),
@@ -389,32 +468,34 @@ class _PhotoPickerPlaceholder extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ClipOval(
-                child: hasPhoto
-                    ? Image.asset(
-                        'assets/images/pills.jpg',
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            _cameraCircle(),
-                      )
-                    : _cameraCircle(),
-              ),
+              _hasPhoto
+                  ? MedicineImage(
+                      photoBytes: photoBytes,
+                      photoAsset: photoAsset,
+                      width: 64,
+                      height: 64,
+                      radius: 32,
+                    )
+                  : _cameraCircle(),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr(hasPhoto
+                      context.tr(_hasPhoto
                           ? 'add_med_photo_added'
                           : 'add_med_photo_title'),
                       style: AppTextStyles.subheading,
                     ),
                     Text(
-                      context.tr('add_med_photo_sub'),
-                      style: AppTextStyles.caption,
+                      context.tr(
+                          _hasPhoto ? 'photo_change' : 'add_med_photo_sub'),
+                      style: AppTextStyles.caption.copyWith(
+                        color: _hasPhoto ? AppColors.primary : AppColors.muted,
+                        fontWeight:
+                            _hasPhoto ? FontWeight.w700 : FontWeight.w400,
+                      ),
                     ),
                   ],
                 ),

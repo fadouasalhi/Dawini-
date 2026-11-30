@@ -1,7 +1,4 @@
-// lib/screens/consultation_chat_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 18: Consultation Chat (shared by Patient & Doctor)
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\consultation_chat_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +9,6 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 
-/// Simulated teleconsultation chat screen.
 class ConsultationChatScreen extends StatefulWidget {
   final String consultationId;
   final bool asDoctor;

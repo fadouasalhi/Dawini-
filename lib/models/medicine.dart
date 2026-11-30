@@ -1,23 +1,8 @@
-// lib/models/medicine.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Medicine model – one prescription / medication for a given profile.
-// ─────────────────────────────────────────────────────────────────────────────
+// Medicine prescription and schedule model.
 
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
-/// Represents a single medicine assigned to a [Profile].
-///
-/// [id]            – unique identifier
-/// [profileId]     – foreign key → Profile.id
-/// [name]          – medicine name (e.g. "Metformin")
-/// [dose]          – dose as a string (e.g. "500 mg")
-/// [pillsPerDose]  – number of pills to take per dose (e.g. 1)
-/// [times]         – list of times-of-day when the medicine is due
-/// [weekdays]      – 7-element list (Mon=0 … Sun=6); true = active on that day
-/// [pharmacistNote]– optional free-text note from the pharmacist
-/// [expiryDate]    – when the medicine pack expires
-/// [pillsLeft]     – current stock count
-/// [photoAsset]    – optional local asset path for a photo of the box / pill
 class Medicine {
   final String id;
   final String profileId;
@@ -30,6 +15,7 @@ class Medicine {
   final DateTime expiryDate;
   final int pillsLeft;
   final String? photoAsset;
+  final Uint8List? photoBytes;
 
   const Medicine({
     required this.id,
@@ -43,19 +29,17 @@ class Medicine {
     required this.expiryDate,
     required this.pillsLeft,
     this.photoAsset,
+    this.photoBytes,
   }) : assert(weekdays.length == 7, 'weekdays must have exactly 7 elements');
 
-  /// True if the medicine expires within the next [days] days.
   bool expiresWithin(int days) {
     final cutoff = DateTime.now().add(Duration(days: days));
     return expiryDate.isBefore(cutoff);
   }
 
-  /// Remaining days until expiry (may be negative if already expired).
   int get daysUntilExpiry =>
       expiryDate.difference(DateTime.now()).inDays;
 
-  /// Creates a copy with some fields replaced.
   Medicine copyWith({
     String? id,
     String? profileId,
@@ -68,6 +52,8 @@ class Medicine {
     DateTime? expiryDate,
     int? pillsLeft,
     String? photoAsset,
+    Uint8List? photoBytes,
+    bool clearPhotoBytes = false,
   }) {
     return Medicine(
       id: id ?? this.id,
@@ -81,6 +67,7 @@ class Medicine {
       expiryDate: expiryDate ?? this.expiryDate,
       pillsLeft: pillsLeft ?? this.pillsLeft,
       photoAsset: photoAsset ?? this.photoAsset,
+      photoBytes: clearPhotoBytes ? null : (photoBytes ?? this.photoBytes),
     );
   }
 

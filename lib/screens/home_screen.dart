@@ -1,7 +1,4 @@
-// lib/screens/home_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 4: Home
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\home_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +8,7 @@ import '../models/medicine.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dose_tile.dart';
+import '../widgets/medicine_image.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/section_card.dart';
 import 'add_medicine_screen.dart';
@@ -18,7 +16,6 @@ import 'medicine_details_screen.dart';
 import 'notification_screen.dart';
 import 'reminder_screen.dart';
 
-/// Home tab showing today's schedule and alerts for the active profile.
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onProfileTap;
 
@@ -50,7 +47,6 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Home header: avatar 52px with 3px primarySoft ring, greeting 15px muted, name 22px w800
               InkWell(
                 onTap: onProfileTap,
                 borderRadius: BorderRadius.circular(18),
@@ -332,20 +328,12 @@ class _NextDoseCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(15),
-              child: Image.asset(
-                medicine.photoAsset ?? 'assets/images/pills.jpg',
-                height: 155,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  height: 155,
-                  color: AppColors.surface,
-                  child: const Icon(Icons.medication_rounded,
-                      color: AppColors.primary, size: 48),
-                ),
-              ),
+            MedicineImage(
+              photoBytes: medicine.photoBytes,
+              photoAsset: medicine.photoAsset ?? 'assets/images/pills.jpg',
+              height: 155,
+              width: double.infinity,
+              radius: 15,
             ),
             const SizedBox(height: 14),
             Row(

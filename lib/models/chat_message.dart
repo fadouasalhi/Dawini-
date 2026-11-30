@@ -1,12 +1,7 @@
-// lib/models/chat_message.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// ChatMessage model – one message in a simulated teleconsultation chat.
-// ─────────────────────────────────────────────────────────────────────────────
+// models\chat_message.dart
 
-/// Who sent a consultation chat message.
 enum SenderRole { patient, doctor }
 
-/// A single message inside a [Consultation].
 class ChatMessage {
   final String id;
   final String consultationId;

@@ -1,7 +1,4 @@
-// lib/screens/notification_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 8: Mock Lock-Screen Notification
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\notification_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -10,8 +7,8 @@ import '../models/dose_log.dart';
 import '../models/medicine.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/medicine_image.dart';
 
-/// Mock phone lock screen displaying an interactive Dawini notification.
 class NotificationScreen extends StatelessWidget {
   final Medicine medicine;
   final DoseLog? doseLog;
@@ -102,7 +99,6 @@ class NotificationScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    // Clock 72px weight 300
                     const Text(
                       '9:42',
                       textAlign: TextAlign.center,
@@ -163,24 +159,13 @@ class NotificationScreen extends StatelessWidget {
                           const SizedBox(height: 12),
                           Row(
                             children: [
-                              // Photo 72px radius 14
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Image.asset(
-                                  medicine.photoAsset ??
-                                      'assets/images/pills.jpg',
-                                  width: 72,
-                                  height: 72,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      Container(
-                                    width: 72,
-                                    height: 72,
-                                    color: AppColors.pinkSoft,
-                                    child: const Icon(Icons.medication_rounded,
-                                        color: AppColors.primary),
-                                  ),
-                                ),
+                              MedicineImage(
+                                photoBytes: medicine.photoBytes,
+                                photoAsset: medicine.photoAsset ??
+                                    'assets/images/pills.jpg',
+                                width: 72,
+                                height: 72,
+                                radius: 14,
                               ),
                               const SizedBox(width: 12),
                               Expanded(

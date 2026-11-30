@@ -1,75 +1,59 @@
-// lib/theme/app_theme.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Dawini Design System — Single source of truth for all colors, gradients,
-// typography, and Material 3 ThemeData.
-// ─────────────────────────────────────────────────────────────────────────────
+// theme\app_theme.dart
 
 import 'package:flutter/material.dart';
 
-/// ── Brand colors & gradients ──────────────────────────────────────────────────
 class AppColors {
   AppColors._();
 
-  // Backgrounds & surfaces
   static const Color background = Color(0xFFEAF7FF);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceSoft = Color(0xFFF2F9FD);
   static const Color surface94 = Color(0xF0FFFFFF); // 94% white
 
-  // Primary blues
   static const Color primary = Color(0xFF1679B8);
   static const Color primaryDark = Color(0xFF0B588B);
   static const Color primarySoft = Color(0xFFDDF3FF);
 
-  // Main teal button gradient
   static const Color buttonStart = Color(0xFF147D80);
   static const Color buttonEnd = Color(0xFF086568);
   static const Color buttonShadow = Color(0x42147D80); // 26% opacity
 
-  // Greens (taken / privacy)
   static const Color green = Color(0xFF24865C);
   static const Color greenSoft = Color(0xFFE1F6EB);
   static const Color takenDot = Color(0xFF2B9663);
   static const Color textOnGreen = Color(0xFF175F43);
 
-  // Pinks & alerts
   static const Color pink = Color(0xFFDC6590);
   static const Color pinkAccent = Color(0xFFE06B8F);
   static const Color pinkSoft = Color(0xFFF9E7EF);
   static const Color alertSoft = Color(0xFFFCE8F0);
   static const Color pinkTint = Color(0xFFFFF7F5);
 
-  // Red (missed / delete)
   static const Color red = Color(0xFFBD425D);
   static const Color deleteBorder = Color(0xFFE5A6B5);
 
-  // Text
   static const Color ink = Color(0xFF273244);
   static const Color muted = Color(0xFF617083);
   static const Color navUnselected = Color(0xFF657875);
 
-  // Borders & neutral indicators
   static const Color line = Color(0xFFD4E7F2);
   static const Color inputBorder = Color(0xFFA8B9B5);
   static const Color noDayBg = Color(0xFFD9E4E1);
   static const Color noDayText = Color(0xFF5D706D);
   static const Color chartGrid = Color(0xFFDFEAE7);
 
-  // Progress & contrast text tokens
   static const Color progressFill = Color(0xFF80D0B8);
   static const Color textOnPink = Color(0xFF8B3F37);
   static const Color textOnPinkDark = Color(0xFF75354E);
   static const Color textOnPinkDeep = Color(0xFF713248);
   static const Color textOnAlert = Color(0xFF6E3B11);
 
-  // Component-specific borders & selected fills
   static const Color photoBoxBorder = Color(0xFFE3A49C);
   static const Color nextDoseBorder = Color(0xFF9ED7F5);
   static const Color selectedLanguageCard = Color(0xFFF3FAFF);
   static const Color selectedUseCard = Color(0xFFF4FBFF);
   static const Color bigConsent = Color(0xFFF3FAFF);
 
-  // Shadows & translucent overlays
   static const Color cardShadow = Color(0x24314A63); // #314A63 at 14%
   static const Color shadowSoft = Color(0x14000000);
   static const Color whiteOverlay = Color(0x38FFFFFF); // 22% white
@@ -79,7 +63,6 @@ class AppColors {
   static const Color lockGlowPink = Color(0x6BF287AE); // 42%
   static const Color transparent = Color(0x00000000);
 
-  // Gradients
   static const LinearGradient buttonGradient = LinearGradient(
     colors: [buttonStart, buttonEnd],
     begin: Alignment.topLeft,
@@ -129,7 +112,6 @@ class AppColors {
   );
 }
 
-/// ── Text styles ───────────────────────────────────────────────────────────────
 class AppTextStyles {
   AppTextStyles._();
 
@@ -196,7 +178,6 @@ class AppTextStyles {
   );
 }
 
-/// ── Material 3 ThemeData ─────────────────────────────────────────────────────
 class AppTheme {
   AppTheme._();
 

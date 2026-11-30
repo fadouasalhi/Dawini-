@@ -1,12 +1,8 @@
-// lib/widgets/primary_button.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// PrimaryButton – min height 54, radius 15, buttonGradient with shadow.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\primary_button.dart
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// A full-width button with the Dawini teal gradient.
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;

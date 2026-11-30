@@ -1,12 +1,8 @@
-// lib/widgets/section_card.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// SectionCard – rounded white card with a 1px line border.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\section_card.dart
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// A rounded white card (radius 18, 1px line border) with optional title.
 class SectionCard extends StatelessWidget {
   final String? title;
   final Widget child;

@@ -1,7 +1,4 @@
-// lib/widgets/glucose_chart_card.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// GlucoseChartCard – blood glucose line chart using fl_chart.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\glucose_chart_card.dart
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +8,6 @@ import '../models/check_in.dart';
 import '../theme/app_theme.dart';
 import 'section_card.dart';
 
-/// Card containing an fl_chart line chart of blood glucose readings.
 class GlucoseChartCard extends StatelessWidget {
   final List<CheckIn> checkIns;
   final String locale;

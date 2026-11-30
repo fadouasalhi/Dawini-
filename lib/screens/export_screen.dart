@@ -1,7 +1,4 @@
-// lib/screens/export_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 12: Export Record
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\export_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +9,6 @@ import '../widgets/info_tile.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/profile_avatar.dart';
 
-/// Export record confirmation screen.
 class ExportScreen extends StatelessWidget {
   final String periodLabel;
 
@@ -31,7 +27,6 @@ class ExportScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Icon box 76px radius 22 with illustrationGradient, rotated -3deg
               Center(
                 child: Transform.rotate(
                   angle: -3 * 3.14159265 / 180,
@@ -64,7 +59,6 @@ class ExportScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Rows in a 1px line bordered box, radius 16
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(

@@ -1,7 +1,4 @@
-// lib/screens/checkin_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 10: Daily Check-in
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\checkin_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +10,6 @@ import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 
-/// Daily health check-in tab.
 class CheckInScreen extends StatefulWidget {
   const CheckInScreen({super.key});
 
@@ -211,7 +207,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Measurement card: surfaceSoft, 1px line border, radius 15
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -232,7 +227,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
                         style: AppTextStyles.subheading,
                       ),
                       const SizedBox(height: 10),
-                      // Glucose input 25px w900 with 1.5px primary border & attached unit button
                       TextFormField(
                         controller: _glucoseController,
                         style: AppTextStyles.displayTitle.copyWith(
@@ -297,7 +291,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Notes field radius 11, 1.5px inputBorder
                 SectionCard(
                   title: context.tr('checkin_notes'),
                   child: TextFormField(

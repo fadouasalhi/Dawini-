@@ -1,7 +1,4 @@
-// lib/screens/language_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 1: Language Selection
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\language_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +8,6 @@ import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import 'welcome_screen.dart';
 
-/// First screen of the Dawini onboarding flow.
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
 
@@ -32,7 +28,6 @@ class LanguageScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 8),
-                // Logo square 38px radius 12 rotated -5deg + title
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -63,7 +58,6 @@ class LanguageScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
 
-                // Illustration box 108px radius 30 with illustrationGradient
                 Center(
                   child: Container(
                     width: 108,
