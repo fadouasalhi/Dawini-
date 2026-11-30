@@ -1,9 +1,5 @@
-// lib/models/doctor.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Doctor model – represents a simulated verified doctor for teleconsultation.
-// ─────────────────────────────────────────────────────────────────────────────
+// models\doctor.dart
 
-/// A doctor profile available for simulated teleconsultation.
 class Doctor {
   final String id;
   final String name;

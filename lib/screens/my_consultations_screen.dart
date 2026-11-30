@@ -1,7 +1,4 @@
-// lib/screens/my_consultations_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 19: My Consultations (Patient side)
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\my_consultations_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +8,6 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'consultation_chat_screen.dart';
 
-/// Lists active and closed consultations for the active patient profile.
 class MyConsultationsScreen extends StatelessWidget {
   const MyConsultationsScreen({super.key});
 

@@ -1,14 +1,11 @@
-// lib/widgets/dose_tile.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// DoseTile – card row representing one scheduled dose for a medicine.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\dose_tile.dart
 
 import 'package:flutter/material.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
 import '../theme/app_theme.dart';
+import 'medicine_image.dart';
 
-/// A single dose reminder row.
 class DoseTile extends StatelessWidget {
   final Medicine medicine;
   final TimeOfDay scheduledTime;
@@ -79,16 +76,13 @@ class _MedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (medicine.photoAsset != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: Image.asset(
-          medicine.photoAsset!,
-          width: 42,
-          height: 42,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _pillIcon(),
-        ),
+    if (medicine.photoBytes != null || medicine.photoAsset != null) {
+      return MedicineImage(
+        photoBytes: medicine.photoBytes,
+        photoAsset: medicine.photoAsset,
+        width: 42,
+        height: 42,
+        radius: 13,
       );
     }
     return _pillIcon();

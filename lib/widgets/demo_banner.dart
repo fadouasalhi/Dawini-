@@ -1,13 +1,9 @@
-// lib/widgets/demo_banner.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// DemoBanner – small notice banner shown on simulated teleconsultation screens.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\demo_banner.dart
 
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 
-/// Displays "Demo - no real payment or doctor" using AppColors tokens.
 class DemoBanner extends StatelessWidget {
   final String? extraText;
 

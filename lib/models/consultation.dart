@@ -1,14 +1,9 @@
-// lib/models/consultation.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Consultation model – a simulated teleconsultation session.
-// ─────────────────────────────────────────────────────────────────────────────
+// models\consultation.dart
 
 import 'chat_message.dart';
 
-/// Lifecycle status of a consultation.
 enum ConsultationStatus { pending, active, closed }
 
-/// A simulated teleconsultation between a patient profile and a [Doctor].
 class Consultation {
   final String id;
   final String doctorId;

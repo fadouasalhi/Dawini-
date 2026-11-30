@@ -1,7 +1,4 @@
-// lib/screens/reminder_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 7: Full-screen Reminder
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\reminder_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -10,8 +7,8 @@ import '../models/dose_log.dart';
 import '../models/medicine.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/medicine_image.dart';
 
-/// Full-screen medicine reminder screen.
 class ReminderScreen extends StatelessWidget {
   final Medicine medicine;
   final DoseLog? doseLog;
@@ -90,7 +87,6 @@ class ReminderScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Photo 250x250, radius 28, 8px primarySoft frame
               Center(
                 child: Container(
                   width: 250,
@@ -99,21 +95,13 @@ class ReminderScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(color: AppColors.primarySoft, width: 8),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      medicine.photoAsset ?? 'assets/images/pills.jpg',
-                      width: 250,
-                      height: 250,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        color: AppColors.pinkTint,
-                        child: const Center(
-                          child: Icon(Icons.medication_rounded,
-                              size: 72, color: AppColors.primary),
-                        ),
-                      ),
-                    ),
+                  child: MedicineImage(
+                    photoBytes: medicine.photoBytes,
+                    photoAsset:
+                        medicine.photoAsset ?? 'assets/images/pills.jpg',
+                    width: 250,
+                    height: 250,
+                    radius: 20,
                   ),
                 ),
               ),
@@ -126,7 +114,6 @@ class ReminderScreen extends StatelessWidget {
                     .copyWith(color: AppColors.primary),
               ),
               const SizedBox(height: 8),
-              // Title 36px w900
               Text(
                 medicine.name,
                 textAlign: TextAlign.center,
@@ -142,7 +129,6 @@ class ReminderScreen extends StatelessWidget {
                 style: AppTextStyles.heading.copyWith(color: AppColors.muted),
               ),
               const SizedBox(height: 12),
-              // Time 26px w900 primaryDark
               Text(
                 _formatTime(scheduledTime),
                 textAlign: TextAlign.center,
@@ -177,7 +163,6 @@ class ReminderScreen extends StatelessWidget {
                 const SizedBox(height: 24),
               ],
 
-              // Reminder "Taken" button: solid green, min height 62, 21px
               ElevatedButton.icon(
                 onPressed: () {
                   context.read<AppState>().markDoseTaken(
@@ -206,7 +191,6 @@ class ReminderScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Skip and Listen: white buttons, 1.5px line border, radius 13, min height 49, w800
               Row(
                 children: [
                   Expanded(
