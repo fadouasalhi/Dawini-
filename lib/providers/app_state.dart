@@ -6,17 +6,24 @@
 // Screens call methods here and listen via context.watch<AppState>().
 // ─────────────────────────────────────────────────────────────────────────────
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/profile.dart';
 import '../models/medicine.dart';
 import '../models/dose_log.dart';
 import '../models/check_in.dart';
+import '../models/doctor.dart';
+import '../models/chat_message.dart';
+import '../models/consultation.dart';
 import '../data/dummy_data.dart';
 
 // ── Text size enum ────────────────────────────────────────────────────────────
 
 /// Three accessibility text-size options (applied via textScaler).
 enum TextSizeOption { standard, large, extraLarge }
+
+/// Active app role (patient/caregiver vs doctor).
+enum AppUserRole { patient, doctor }
 
 extension TextSizeValue on TextSizeOption {
   /// The scale factor passed to MediaQuery.textScaler.
@@ -65,6 +72,12 @@ class AppState extends ChangeNotifier {
   /// All daily check-in entries.
   final List<CheckIn> _checkIns = List.from(seedCheckIns);
 
+  /// Simulated teleconsultation doctors and consultations.
+  final List<Doctor> _doctors = List.from(seedDoctors);
+  final List<Consultation> _consultations = List.from(seedConsultations);
+  AppUserRole _role = AppUserRole.patient;
+  Doctor? _currentDoctor;
+
   // ── App settings ───────────────────────────────────────────────────────────
 
   /// The currently active profile (defaults to Mama so the demo is rich).
@@ -85,6 +98,10 @@ class AppState extends ChangeNotifier {
   Profile        get activeProfile => _activeProfile;
   Locale         get locale     => _locale;
   TextSizeOption get textSize   => _textSize;
+  AppUserRole    get role       => _role;
+  Doctor?        get currentDoctor => _currentDoctor;
+  List<Doctor>   get doctors    => List.unmodifiable(_doctors);
+  List<Consultation> get consultations => List.unmodifiable(_consultations);
 
   /// Medicines that belong to the currently active profile.
   List<Medicine> get activeMedicines =>
@@ -410,4 +427,141 @@ class AppState extends ChangeNotifier {
     list.sort((a, b) => a.date.compareTo(b.date));
     return list;
   }
+
+  // ── Teleconsultation (simulated) ───────────────────────────────────────────
+
+  /// Simulated doctor sign-in. Returns null on success or an error string key.
+  String? loginDoctor(String licenseNumber, String code) {
+    final trimmedLicense = licenseNumber.trim().toUpperCase();
+    final expectedCode = seedDoctorCredentials[trimmedLicense];
+    if (expectedCode == null || expectedCode != code.trim()) {
+      return 'doc_err_invalid';
+    }
+    final doc = _doctors
+        .where((d) => d.licenseNumber.toUpperCase() == trimmedLicense)
+        .firstOrNull;
+    if (doc == null) return 'doc_err_invalid';
+    if (!doc.isVerified) return 'doc_err_pending';
+
+    _currentDoctor = doc;
+    _role = AppUserRole.doctor;
+    notifyListeners();
+    return null;
+  }
+
+  /// Sign out the current doctor and return to patient role.
+  void logoutDoctor() {
+    _currentDoctor = null;
+    _role = AppUserRole.patient;
+    notifyListeners();
+  }
+
+  /// Update the signed-in doctor's profile fields in memory.
+  void updateDoctorProfile({
+    String? specialty,
+    String? bio,
+    double? consultationPrice,
+    List<String>? languages,
+    bool? isAvailable,
+  }) {
+    final doc = _currentDoctor;
+    if (doc == null) return;
+    final updated = doc.copyWith(
+      specialty: specialty,
+      bio: bio,
+      consultationPrice: consultationPrice,
+      languages: languages,
+      isAvailable: isAvailable,
+    );
+    final idx = _doctors.indexWhere((d) => d.id == doc.id);
+    if (idx != -1) _doctors[idx] = updated;
+    _currentDoctor = updated;
+    notifyListeners();
+  }
+
+  /// Start a new active consultation with [doctorId] after simulated payment.
+  Consultation startConsultation(String doctorId) {
+    final doc = _doctors.firstWhere((d) => d.id == doctorId);
+    final consultation = Consultation(
+      id: 'c_${DateTime.now().millisecondsSinceEpoch}',
+      doctorId: doc.id,
+      patientProfileId: _activeProfile.id,
+      status: ConsultationStatus.active,
+      paidAmount: doc.consultationPrice,
+      createdAt: DateTime.now(),
+      messages: [
+        ChatMessage(
+          id: 'm_${DateTime.now().millisecondsSinceEpoch}',
+          consultationId: '',
+          senderRole: SenderRole.doctor,
+          text:
+              'Hello ${_activeProfile.name}, I am ${doc.name}. How can I help you today? (Demo)',
+          timestamp: DateTime.now(),
+        ),
+      ],
+    );
+    _consultations.insert(0, consultation);
+    notifyListeners();
+    return consultation;
+  }
+
+  /// Send a message in [consultationId] as [senderRole].
+  /// When a patient sends a message, schedules a canned demo reply in 2s.
+  void sendMessage(String consultationId, String text, SenderRole senderRole) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final idx = _consultations.indexWhere((c) => c.id == consultationId);
+    if (idx == -1) return;
+
+    final current = _consultations[idx];
+    if (current.status == ConsultationStatus.closed) return;
+
+    final newMsg = ChatMessage(
+      id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
+      consultationId: consultationId,
+      senderRole: senderRole,
+      text: trimmed,
+      timestamp: DateTime.now(),
+    );
+    _consultations[idx] = current.copyWith(
+      messages: [...current.messages, newMsg],
+    );
+    notifyListeners();
+
+    if (senderRole == SenderRole.patient) {
+      Timer(const Duration(seconds: 2), () {
+        final i = _consultations.indexWhere((c) => c.id == consultationId);
+        if (i == -1) return;
+        final c = _consultations[i];
+        if (c.status == ConsultationStatus.closed) return;
+        final reply = ChatMessage(
+          id: 'msg_auto_${DateTime.now().millisecondsSinceEpoch}',
+          consultationId: consultationId,
+          senderRole: SenderRole.doctor,
+          text:
+              'Thank you for sharing. Please follow your prescription label and consult a local clinic in an emergency. (Demo reply)',
+          timestamp: DateTime.now(),
+        );
+        _consultations[i] = c.copyWith(messages: [...c.messages, reply]);
+        notifyListeners();
+      });
+    }
+  }
+
+  /// Mark [consultationId] as closed.
+  void closeConsultation(String consultationId) {
+    final idx = _consultations.indexWhere((c) => c.id == consultationId);
+    if (idx == -1) return;
+    _consultations[idx] =
+        _consultations[idx].copyWith(status: ConsultationStatus.closed);
+    notifyListeners();
+  }
+
+  /// All consultations for [doctorId].
+  List<Consultation> consultationsForDoctor(String doctorId) =>
+      _consultations.where((c) => c.doctorId == doctorId).toList();
+
+  /// All consultations for [profileId].
+  List<Consultation> consultationsForPatient(String profileId) =>
+      _consultations.where((c) => c.patientProfileId == profileId).toList();
 }
