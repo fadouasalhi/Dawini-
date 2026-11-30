@@ -1,0 +1,133 @@
+// lib/screens/my_consultations_screen.dart
+// ─────────────────────────────────────────────────────────────────────────────
+// Screen 19: My Consultations (Patient side)
+// ─────────────────────────────────────────────────────────────────────────────
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../l10n/strings.dart';
+import '../models/consultation.dart';
+import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import 'consultation_chat_screen.dart';
+
+/// Lists active and closed consultations for the active patient profile.
+class MyConsultationsScreen extends StatelessWidget {
+  const MyConsultationsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final items = state.consultationsForPatient(state.activeProfile.id);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(context.tr('tele_my_consults'))),
+      body: SafeArea(
+        child: items.isEmpty
+            ? Center(
+                child: Text(
+                  context.tr('tele_no_consults'),
+                  style: AppTextStyles.body.copyWith(color: AppColors.muted),
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.all(20),
+                itemCount: items.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
+                itemBuilder: (context, i) {
+                  final c = items[i];
+                  final doc = state.doctors
+                      .where((d) => d.id == c.doctorId)
+                      .firstOrNull;
+                  final lastMsg =
+                      c.messages.isEmpty ? '' : c.messages.last.text;
+                  final isClosed = c.status == ConsultationStatus.closed;
+
+                  return InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ConsultationChatScreen(
+                            consultationId: c.id,
+                            asDoctor: false,
+                          ),
+                        ),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.line),
+                      ),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(13),
+                            child: Image.asset(
+                              doc?.photoAsset ?? 'assets/images/nadia.jpg',
+                              width: 52,
+                              height: 52,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                width: 52,
+                                height: 52,
+                                color: AppColors.primarySoft,
+                                child: const Icon(Icons.person_rounded,
+                                    color: AppColors.primary),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(doc?.name ?? 'Doctor',
+                                    style: AppTextStyles.heading),
+                                Text(
+                                  lastMsg,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isClosed
+                                  ? AppColors.noDayBg
+                                  : AppColors.greenSoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              context.tr(isClosed
+                                  ? 'tele_closed_badge'
+                                  : 'tele_active_badge'),
+                              style: AppTextStyles.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: isClosed
+                                    ? AppColors.noDayText
+                                    : AppColors.textOnGreen,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+      ),
+    );
+  }
+}

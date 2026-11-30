@@ -9,6 +9,9 @@ import '../models/profile.dart';
 import '../models/medicine.dart';
 import '../models/dose_log.dart';
 import '../models/check_in.dart';
+import '../models/doctor.dart';
+import '../models/chat_message.dart';
+import '../models/consultation.dart';
 
 // ── Profiles ─────────────────────────────────────────────────────────────────
 
@@ -236,5 +239,118 @@ final List<CheckIn> seedCheckIns = [
     symptoms: ['Ankle swelling'],
     glucose: 132.0,
     notes: 'Doctor said swelling is a known Amlodipine side effect.',
+  ),
+];
+
+// ── Doctors (Simulated Teleconsultation) ──────────────────────────────────────
+
+/// Dummy verification codes keyed by license number (demo only).
+const Map<String, String> seedDoctorCredentials = {
+  'DZ-DOC-1001': '123456',
+  'DZ-DOC-1002': '123456',
+  'DZ-DOC-1003': '123456',
+  'DZ-DOC-1004': '123456',
+  'DZ-DOC-1005': '123456',
+};
+
+/// 5 dummy doctors across different specialties.
+final List<Doctor> seedDoctors = [
+  const Doctor(
+    id: 'd1',
+    name: 'Dr. Amira Benali',
+    specialty: 'General medicine',
+    yearsExperience: 12,
+    languages: ['Arabic', 'French', 'English'],
+    bio: 'Family physician helping patients manage daily medications, blood pressure, and routine check-ups.',
+    photoAsset: 'assets/images/nadia.jpg',
+    rating: 4.9,
+    consultationPrice: 2000,
+    licenseNumber: 'DZ-DOC-1001',
+    isVerified: true,
+    isAvailable: true,
+  ),
+  const Doctor(
+    id: 'd2',
+    name: 'Dr. Karim Mansouri',
+    specialty: 'Cardiology',
+    yearsExperience: 15,
+    languages: ['Arabic', 'French'],
+    bio: 'Cardiologist focused on hypertension, heart-safe prescriptions, and long-term adherence.',
+    photoAsset: 'assets/images/mama.jpg',
+    rating: 4.8,
+    consultationPrice: 3500,
+    licenseNumber: 'DZ-DOC-1002',
+    isVerified: true,
+    isAvailable: true,
+  ),
+  const Doctor(
+    id: 'd3',
+    name: 'Dr. Salima Haddad',
+    specialty: 'Endocrinology / Diabetes',
+    yearsExperience: 10,
+    languages: ['Arabic', 'English'],
+    bio: 'Endocrinologist supporting diabetes care, blood glucose monitoring, and Metformin guidance.',
+    photoAsset: 'assets/images/nadia.jpg',
+    rating: 4.9,
+    consultationPrice: 3000,
+    licenseNumber: 'DZ-DOC-1003',
+    isVerified: true,
+    isAvailable: false,
+  ),
+  const Doctor(
+    id: 'd4',
+    name: 'Dr. Youssef Khelifi',
+    specialty: 'Geriatrics',
+    yearsExperience: 18,
+    languages: ['Arabic', 'French', 'English'],
+    bio: 'Geriatric specialist helping elderly patients and family caregivers simplify multi-medicine schedules.',
+    photoAsset: 'assets/images/mama.jpg',
+    rating: 4.7,
+    consultationPrice: 4000,
+    licenseNumber: 'DZ-DOC-1004',
+    isVerified: false, // Pending verification demo case
+    isAvailable: true,
+  ),
+  const Doctor(
+    id: 'd5',
+    name: 'Dr. Meriem Toumi',
+    specialty: 'Pharmacy',
+    yearsExperience: 8,
+    languages: ['Arabic', 'English'],
+    bio: 'Clinical pharmacist answering general questions about medicine timing, food interactions, and storage.',
+    photoAsset: 'assets/images/pills.jpg',
+    rating: 4.8,
+    consultationPrice: 1500,
+    licenseNumber: 'DZ-DOC-1005',
+    isVerified: true,
+    isAvailable: true,
+  ),
+];
+
+/// Pre-existing simulated consultation so the doctor inbox is populated.
+final List<Consultation> seedConsultations = [
+  Consultation(
+    id: 'c1',
+    doctorId: 'd1',
+    patientProfileId: 'p2',
+    status: ConsultationStatus.active,
+    paidAmount: 2000,
+    createdAt: _now.subtract(const Duration(hours: 2)),
+    messages: [
+      ChatMessage(
+        id: 'msg1',
+        consultationId: 'c1',
+        senderRole: SenderRole.patient,
+        text: 'Hello Doctor, Mama felt mild stomach discomfort after Metformin.',
+        timestamp: _now.subtract(const Duration(hours: 2)),
+      ),
+      ChatMessage(
+        id: 'msg2',
+        consultationId: 'c1',
+        senderRole: SenderRole.doctor,
+        text: 'Hello! Taking Metformin with a meal often helps. Please monitor and let me know if it continues.',
+        timestamp: _now.subtract(const Duration(hours: 1, minutes: 55)),
+      ),
+    ],
   ),
 ];
