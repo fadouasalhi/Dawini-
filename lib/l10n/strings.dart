@@ -297,6 +297,35 @@ const Map<String, Map<String, String>> _strings = {
   'export_create_btn':   {'en': 'Create PDF', 'ar': 'إنشاء PDF'},
   'export_success_title':{'en': 'PDF record created', 'ar': 'تم إنشاء سجل PDF'},
   'export_success_body': {'en': 'Your health record is ready to share.', 'ar': 'سجلك الصحي جاهز للمشاركة.'},
+
+  // ── Phase 5: Profiles (screen 9) ───────────────────────────────────────────
+  'profiles_who_caring': {'en': 'WHO ARE YOU CARING FOR?', 'ar': 'عمّن تهتم؟'},
+  'profiles_my_mother':  {'en': 'My mother', 'ar': 'والدتي'},
+  'profiles_my_father':  {'en': 'My father', 'ar': 'والدي'},
+  'profiles_my_child':   {'en': 'My child', 'ar': 'طفلي'},
+  'profiles_me_label':   {'en': 'Me', 'ar': 'أنا'},
+  'profiles_other_label':{'en': 'Family member', 'ar': 'أحد أفراد العائلة'},
+  'profiles_privacy_row':{'en': 'Privacy', 'ar': 'الخصوصية'},
+  'profiles_privacy_value': {'en': 'Offline', 'ar': 'دون إنترنت'},
+  'profiles_assistant_sub': {'en': 'Safety information', 'ar': 'معلومات السلامة'},
+  'profiles_consent_title': {'en': 'I have permission to help {name}', 'ar': 'لدي إذن بمساعدة {name}'},
+  'profiles_consent_body':  {'en': '{name} agreed that I can manage their reminders.', 'ar': 'وافق {name} على أن أدير تذكيراته.'},
+  'profiles_footer_note':   {'en': 'Dawini stores your records and reminds you. It does not give medical advice.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية.'},
+
+  // ── Phase 5: Assistant (screen 13) ─────────────────────────────────────────
+  'assistant_app_title': {'en': 'Dawini assistant', 'ar': 'مساعد دواءِني'},
+  'assistant_subtitle':  {'en': 'Safety information', 'ar': 'معلومات السلامة'},
+  'assistant_greeting':  {'en': "Hello! Choose a question below. I'll share simple, trusted information.", 'ar': 'مرحباً! اختر سؤالاً أدناه وسأشاركك معلومات بسيطة وموثوقة.'},
+  'assistant_choose_q':  {'en': 'CHOOSE A QUESTION', 'ar': 'اختر سؤالاً'},
+  'assistant_q_missed':  {'en': 'What if I miss a dose?', 'ar': 'ماذا أفعل إذا نسيت جرعة؟'},
+  'assistant_a_missed':  {'en': 'Do not double the next dose. Check the medicine label and ask your pharmacist or doctor what to do.', 'ar': 'لا تضاعف الجرعة التالية. راجع ملصق الدواء واسأل الصيدلاني أو الطبيب عمّا يجب فعله.'},
+  'assistant_q_store':   {'en': 'How should I store medicines?', 'ar': 'كيف أحفظ الأدوية؟'},
+  'assistant_a_store':   {'en': 'Keep medicines in a cool, dry place away from sunlight and out of reach of children, unless the label says to refrigerate.', 'ar': 'احفظ الأدوية في مكان بارد وجاف بعيداً عن أشعة الشمس ومتناول الأطفال، ما لم يذكر الملصق حفظها في الثلاجة.'},
+  'assistant_q_food':    {'en': 'Can I take medicine with food?', 'ar': 'هل يمكنني تناول الدواء مع الطعام؟'},
+  'assistant_a_food':    {'en': 'Some medicines work better with food and others on an empty stomach. Always check the label or ask your pharmacist.', 'ar': 'بعض الأدوية تعمل بشكل أفضل مع الطعام وأخرى على معدة فارغة. راجع الملصق دائماً أو اسأل الصيدلاني.'},
+  'assistant_q_doctor':  {'en': 'When should I see a doctor?', 'ar': 'متى يجب أن أزور الطبيب؟'},
+  'assistant_a_doctor':  {'en': 'Contact a doctor or pharmacist if you notice unusual side effects, feel unwell, or if symptoms do not improve.', 'ar': 'تواصل مع الطبيب أو الصيدلاني إذا لاحظت أعراضاً جانبية غير معتادة أو شعرت بتوعك أو لم تتحسن الأعراض.'},
+  'assistant_disclaimer_short': {'en': 'Dawini does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'دواءِني لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
 };
 
 // ── Lookup helper ──────────────────────────────────────────────────────────────
