@@ -6,6 +6,8 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/primary_button.dart';
+import 'doctors_list_screen.dart';
 
 class _ChatEntry {
   final bool isUser;
@@ -21,7 +23,9 @@ class _ChatEntry {
 
 /// Offline safety assistant screen with fixed questions only.
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key});
+  final bool showBackButton;
+
+  const AssistantScreen({super.key, this.showBackButton = false});
 
   @override
   State<AssistantScreen> createState() => _AssistantScreenState();
@@ -73,7 +77,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
+        automaticallyImplyLeading: widget.showBackButton,
+        titleSpacing: widget.showBackButton ? 0 : 20,
         title: Row(
           children: [
             // Avatar 44px radius 15 with assistantAvatarGradient
@@ -175,6 +180,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           ),
                           const SizedBox(height: 8),
                         ],
+                        const SizedBox(height: 6),
+                        PrimaryButton(
+                          label: context.tr('tele_talk_doctor'),
+                          icon: Icons.medical_services_outlined,
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const DoctorsListScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
