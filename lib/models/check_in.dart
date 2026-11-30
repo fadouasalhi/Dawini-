@@ -11,6 +11,7 @@
 /// [glucose]  – optional fasting blood glucose in mg/dL
 /// [notes]    – optional free-text note from the patient / caregiver
 class CheckIn {
+  final String profileId;
   final DateTime date;
   final int mood;         // 1–5
   final List<String> symptoms;
@@ -18,6 +19,7 @@ class CheckIn {
   final String notes;
 
   const CheckIn({
+    this.profileId = 'p2',
     required this.date,
     required this.mood,
     this.symptoms = const [],
@@ -33,6 +35,7 @@ class CheckIn {
 
   /// Creates a copy with some fields replaced.
   CheckIn copyWith({
+    String? profileId,
     DateTime? date,
     int? mood,
     List<String>? symptoms,
@@ -40,6 +43,7 @@ class CheckIn {
     String? notes,
   }) {
     return CheckIn(
+      profileId: profileId ?? this.profileId,
       date: date ?? this.date,
       mood: mood ?? this.mood,
       symptoms: symptoms ?? this.symptoms,
