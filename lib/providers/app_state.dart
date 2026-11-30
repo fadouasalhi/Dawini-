@@ -114,6 +114,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Update consent status for [profileId].
+  void setConsent(String profileId, bool hasConsent) {
+    final idx = _profiles.indexWhere((p) => p.id == profileId);
+    if (idx != -1) {
+      final updated = _profiles[idx].copyWith(hasConsent: hasConsent);
+      _profiles[idx] = updated;
+      if (_activeProfile.id == profileId) {
+        _activeProfile = updated;
+      }
+      notifyListeners();
+    }
+  }
+
   // ── Medicine management ────────────────────────────────────────────────────
 
   /// Add a new medicine to the list and seed today's pending dose logs.
