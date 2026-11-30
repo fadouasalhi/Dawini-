@@ -1,7 +1,4 @@
-// lib/screens/doctor_login_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 20: Doctor Sign In (Simulated)
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\doctor_login_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +10,6 @@ import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 import 'doctor_home_screen.dart';
 
-/// Simulated doctor login screen using dummy license & verification code.
 class DoctorLoginScreen extends StatefulWidget {
   const DoctorLoginScreen({super.key});
 

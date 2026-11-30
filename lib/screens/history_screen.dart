@@ -1,7 +1,4 @@
-// lib/screens/history_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 11: Health History
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\history_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +10,6 @@ import '../widgets/glucose_chart_card.dart';
 import '../widgets/medicine_calendar_card.dart';
 import 'export_screen.dart';
 
-/// Health history tab showing dose adherence and glucose trends.
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -105,7 +101,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
               const SizedBox(height: 18),
 
-              // Summary card: primaryDark, radius 15, white text, number 38px w900
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(

@@ -1,12 +1,7 @@
-// lib/models/profile.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Profile model – represents a person whose medicines are managed in the app.
-// ─────────────────────────────────────────────────────────────────────────────
+// models\profile.dart
 
-/// The relationship of the managed person to the caregiver (or themselves).
 enum Relationship { me, mother, father, child, other }
 
-/// Extension so we can get a display-friendly string from the enum.
 extension RelationshipLabel on Relationship {
   String get label {
     switch (this) {
@@ -24,13 +19,6 @@ extension RelationshipLabel on Relationship {
   }
 }
 
-/// A person profile in Dawini.
-///
-/// [id]           – unique identifier (simple string)
-/// [name]         – display name
-/// [relationship] – the person's relationship to the app user
-/// [photoAsset]   – path to a local asset image (e.g. 'assets/images/mama.jpg')
-/// [hasConsent]   – whether the person has consented to data being managed
 class Profile {
   final String id;
   final String name;
@@ -46,7 +34,6 @@ class Profile {
     required this.hasConsent,
   });
 
-  /// Creates a copy of this profile with some fields replaced.
   Profile copyWith({
     String? id,
     String? name,

@@ -1,7 +1,4 @@
-// lib/screens/payment_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 17: Simulated Payment (NO real card numbers or payments)
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\payment_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +12,6 @@ import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 import 'consultation_chat_screen.dart';
 
-/// Simulated payment screen with prefilled test fields and required consent.
 class PaymentScreen extends StatefulWidget {
   final Doctor doctor;
 

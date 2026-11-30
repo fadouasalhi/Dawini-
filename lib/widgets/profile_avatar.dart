@@ -1,13 +1,9 @@
-// lib/widgets/profile_avatar.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// ProfileAvatar – circular avatar showing the profile photo.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\profile_avatar.dart
 
 import 'package:flutter/material.dart';
 import '../models/profile.dart';
 import '../theme/app_theme.dart';
 
-/// Displays a circular avatar for a [Profile].
 class ProfileAvatar extends StatelessWidget {
   final Profile profile;
   final double size;

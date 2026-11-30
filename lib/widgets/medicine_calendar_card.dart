@@ -1,7 +1,4 @@
-// lib/widgets/medicine_calendar_card.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// MedicineCalendarCard – month-style grid of colored day circles + legend.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\medicine_calendar_card.dart
 
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
@@ -9,7 +6,6 @@ import '../models/dose_log.dart';
 import '../theme/app_theme.dart';
 import 'section_card.dart';
 
-/// A calendar-style grid showing daily medicine adherence over a period.
 class MedicineCalendarCard extends StatelessWidget {
   final List<({DateTime date, DoseStatus? status})> days;
 

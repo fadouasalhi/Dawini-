@@ -1,7 +1,4 @@
-// lib/screens/assistant_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 13: Dawini Assistant
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\assistant_screen.dart
 
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
@@ -21,7 +18,6 @@ class _ChatEntry {
   });
 }
 
-/// Offline safety assistant screen with fixed questions only.
 class AssistantScreen extends StatefulWidget {
   final bool showBackButton;
 
@@ -81,7 +77,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
         titleSpacing: widget.showBackButton ? 0 : 20,
         title: Row(
           children: [
-            // Avatar 44px radius 15 with assistantAvatarGradient
             Container(
               width: 44,
               height: 44,
@@ -262,7 +257,6 @@ class _ChatBubble extends StatelessWidget {
             ),
             if (entry.showSourceAndDisclaimer) ...[
               const SizedBox(height: 10),
-              // Source: WHO chip = greenSoft, green text, pill, 11px w900
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -280,7 +274,6 @@ class _ChatBubble extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              // Disclaimer = pinkSoft, textOnPinkDark, radius 12
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(

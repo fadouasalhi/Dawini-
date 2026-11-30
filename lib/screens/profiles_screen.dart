@@ -1,7 +1,4 @@
-// lib/screens/profiles_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 9: Profiles
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\profiles_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +12,6 @@ import 'care_profile_screen.dart';
 import 'my_consultations_screen.dart';
 import 'settings_screen.dart';
 
-/// Profiles & settings hub tab.
 class ProfilesScreen extends StatelessWidget {
   const ProfilesScreen({super.key});
 
@@ -72,7 +68,6 @@ class ProfilesScreen extends StatelessWidget {
               ],
               const SizedBox(height: 6),
 
-              // Outline button: white, 1.5px primary border, primaryDark text, radius 13, min height 49
               OutlinedButton.icon(
                 onPressed: () {
                   Navigator.push(
@@ -99,7 +94,6 @@ class ProfilesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Settings list: 1px line border, radius 15, dividers line
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -317,7 +311,6 @@ class _ConsentCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Custom 26px checkbox with primary fill
             Container(
               width: 26,
               height: 26,

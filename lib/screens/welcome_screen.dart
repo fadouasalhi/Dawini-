@@ -1,7 +1,4 @@
-// lib/screens/welcome_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 2: Welcome / Role Selection
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\welcome_screen.dart
 
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
@@ -10,7 +7,6 @@ import 'care_profile_screen.dart';
 import 'doctor_login_screen.dart';
 import 'nav_shell.dart';
 
-/// Second onboarding screen where the user picks how they will use Dawini.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 

@@ -1,7 +1,4 @@
-// lib/screens/doctor_home_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 21: Doctor Home & Consultations Inbox
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\doctor_home_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +13,6 @@ import 'consultation_chat_screen.dart';
 import 'doctor_account_screen.dart';
 import 'language_screen.dart';
 
-/// Doctor dashboard showing availability and incoming patient consultations.
 class DoctorHomeScreen extends StatelessWidget {
   const DoctorHomeScreen({super.key});
 
@@ -70,7 +66,6 @@ class DoctorHomeScreen extends StatelessWidget {
               const DemoBanner(),
               const SizedBox(height: 16),
 
-              // Doctor header
               SectionCard(
                 child: Column(
                   children: [
