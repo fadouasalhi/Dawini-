@@ -1,7 +1,4 @@
-// lib/screens/doctor_account_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 22: Doctor Account (in-memory profile editing + sign out)
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\doctor_account_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +9,6 @@ import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 import 'language_screen.dart';
 
-/// Allows the signed-in doctor to edit specialty, bio, price, and languages.
 class DoctorAccountScreen extends StatefulWidget {
   const DoctorAccountScreen({super.key});
 

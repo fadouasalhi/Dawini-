@@ -1,7 +1,4 @@
-// lib/screens/doctor_profile_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 16: Doctor Profile
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\doctor_profile_screen.dart
 
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
@@ -12,7 +9,6 @@ import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 import 'payment_screen.dart';
 
-/// Displays full details of a [Doctor] before starting a simulated consult.
 class DoctorProfileScreen extends StatelessWidget {
   final Doctor doctor;
 

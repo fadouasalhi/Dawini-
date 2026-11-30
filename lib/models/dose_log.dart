@@ -1,29 +1,19 @@
-// lib/models/dose_log.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// DoseLog model – records whether a scheduled dose was taken, missed, etc.
-// ─────────────────────────────────────────────────────────────────────────────
+// models\dose_log.dart
 
 import 'package:flutter/material.dart';
 
-/// The outcome for a single scheduled dose.
 enum DoseStatus {
-  /// The patient took the medicine on time.
   taken,
 
-  /// The medicine was taken, but late (past the reminder window).
   late,
 
-  /// The dose time passed without any action.
   missed,
 
-  /// The patient deliberately skipped this dose.
   skipped,
 
-  /// The reminder is in the future – not yet actionable.
   pending,
 }
 
-/// Extension helpers for display / colour coding.
 extension DoseStatusLabel on DoseStatus {
   String get label {
     switch (this) {
@@ -40,7 +30,6 @@ extension DoseStatusLabel on DoseStatus {
     }
   }
 
-  /// Emoji shorthand for compact display.
   String get emoji {
     switch (this) {
       case DoseStatus.taken:
@@ -57,12 +46,6 @@ extension DoseStatusLabel on DoseStatus {
   }
 }
 
-/// A single dose event log entry.
-///
-/// [medicineId]    – foreign key → Medicine.id
-/// [scheduledTime] – the [TimeOfDay] at which the dose was due
-/// [status]        – what happened (taken / missed / …)
-/// [date]          – the calendar date for which this log entry applies
 class DoseLog {
   final String medicineId;
   final TimeOfDay scheduledTime;
@@ -76,7 +59,6 @@ class DoseLog {
     required this.date,
   });
 
-  /// Convenience: returns the full scheduled DateTime (date + time).
   DateTime get scheduledDateTime => DateTime(
         date.year,
         date.month,
@@ -85,7 +67,6 @@ class DoseLog {
         scheduledTime.minute,
       );
 
-  /// True when this log entry matches a given medicine on a given date.
   bool matches(String medId, DateTime d) =>
       medicineId == medId &&
       date.year == d.year &&

@@ -1,7 +1,4 @@
-// lib/screens/care_profile_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 3: Care for someone / Add care profile
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\care_profile_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +9,6 @@ import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import 'nav_shell.dart';
 
-/// Form screen to add a family member's care profile.
 class CareProfileScreen extends StatefulWidget {
   const CareProfileScreen({super.key});
 

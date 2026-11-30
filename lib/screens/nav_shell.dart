@@ -1,8 +1,4 @@
-// lib/screens/nav_shell.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// NavShell – 5-tab bottom navigation bar:
-// Home, Check-in, History, Assistant, Profiles.
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\nav_shell.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,11 +11,9 @@ import 'history_screen.dart';
 import 'home_screen.dart';
 import 'profiles_screen.dart';
 
-/// The root shell widget that owns the 5-tab bottom navigation bar.
 class NavShell extends StatefulWidget {
   const NavShell({super.key});
 
-  /// Switches the active tab from any descendant widget inside [NavShell].
   static void switchTab(BuildContext context, int index) {
     context.findAncestorStateOfType<_NavShellState>()?._onTap(index);
   }

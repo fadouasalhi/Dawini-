@@ -1,7 +1,4 @@
-// lib/screens/doctors_list_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 15: Doctors List (Patient side)
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\doctors_list_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +8,6 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'doctor_profile_screen.dart';
 
-/// Searchable, filterable list of simulated doctors.
 class DoctorsListScreen extends StatefulWidget {
   const DoctorsListScreen({super.key});
 

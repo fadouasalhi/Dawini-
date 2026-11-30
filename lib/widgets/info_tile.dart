@@ -1,12 +1,8 @@
-// lib/widgets/info_tile.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// InfoTile – a labeled row with a leading icon.
-// ─────────────────────────────────────────────────────────────────────────────
+// widgets\info_tile.dart
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// A single row that shows an [icon], a [label], and an optional [value].
 class InfoTile extends StatelessWidget {
   final IconData icon;
   final String label;

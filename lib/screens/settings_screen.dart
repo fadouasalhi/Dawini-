@@ -1,7 +1,4 @@
-// lib/screens/settings_screen.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Screen 14: Settings
-// ─────────────────────────────────────────────────────────────────────────────
+// screens\settings_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -10,7 +7,6 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_card.dart';
 
-/// App settings screen for language, accessibility text size, and notices.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -63,7 +59,6 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Text preview box with textPreviewGradient, radius 14
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -117,7 +112,6 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Privacy card = greenSoft with textOnGreen (#175F43), radius 14
               _NoticeCard(
                 icon: Icons.lock_outline_rounded,
                 iconColor: AppColors.textOnGreen,
@@ -128,7 +122,6 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Important card = pinkSoft with textOnPinkDeep, radius 14
               _NoticeCard(
                 icon: Icons.info_outline_rounded,
                 iconColor: AppColors.textOnPinkDeep,

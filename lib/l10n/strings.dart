@@ -1,24 +1,10 @@
-// lib/l10n/strings.dart
-// ─────────────────────────────────────────────────────────────────────────────
-// Dawini – Localisation strings (English & Arabic).
-//
-// Usage:
-//   context.tr('home_greeting')          // → "Good morning"
-//   context.tr('med_dose', args: {'dose': '500 mg'}) // → "Dose: 500 mg"
-//
-// The helper reads the active locale from the nearest AppState in the tree.
-// ─────────────────────────────────────────────────────────────────────────────
+// l10n\strings.dart
 
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
 
-// ── String tables ─────────────────────────────────────────────────────────────
-
-/// All UI strings keyed by a string ID.
-/// Add both 'en' and 'ar' entries whenever you add a new key.
 const Map<String, Map<String, String>> _strings = {
-  // ── App-wide ───────────────────────────────────────────────────────────────
   'app_name':            {'en': 'Dawini', 'ar': 'دواءِني'},
   'ok':                  {'en': 'OK', 'ar': 'حسناً'},
   'cancel':              {'en': 'Cancel', 'ar': 'إلغاء'},
@@ -32,7 +18,6 @@ const Map<String, Map<String, String>> _strings = {
   'loading':             {'en': 'Loading…', 'ar': 'جارٍ التحميل…'},
   'error_generic':       {'en': 'Something went wrong.', 'ar': 'حدث خطأ ما.'},
 
-  // ── Language screen (screen 1) ─────────────────────────────────────────────
   'lang_title':          {'en': 'Choose Language', 'ar': 'اختر اللغة'},
   'lang_english':        {'en': 'English', 'ar': 'الإنجليزية'},
   'lang_arabic':         {'en': 'Arabic / العربية', 'ar': 'العربية / Arabic'},
@@ -42,7 +27,6 @@ const Map<String, Map<String, String>> _strings = {
   'lang_card_en':        {'en': 'English', 'ar': 'English'},
   'lang_card_ar':        {'en': 'العربية', 'ar': 'العربية'},
 
-  // ── Welcome screen (screen 2) ──────────────────────────────────────────────
   'welcome_title':       {'en': 'Welcome to Dawini', 'ar': 'مرحباً بك في دواءِني'},
   'welcome_subtitle':    {'en': 'Your personal medicine companion', 'ar': 'رفيقك الشخصي لإدارة الدواء'},
   'welcome_get_started': {'en': 'Get Started', 'ar': 'ابدأ الآن'},
@@ -56,7 +40,6 @@ const Map<String, Map<String, String>> _strings = {
   'welcome_care_someone_sub': {'en': 'Help a family member stay on track', 'ar': 'ساعد أحد أفراد العائلة على الالتزام'},
   'welcome_privacy_note': {'en': 'Your medicine records stay on your phone unless you choose to consult a doctor. No password needed.', 'ar': 'تبقى سجلات أدويتك على هاتفك ما لم تختر استشارة طبيب. لا حاجة لكلمة مرور.'},
 
-  // ── Care-for screen (screen 3) ─────────────────────────────────────────────
   'care_title':          {'en': 'Who are you caring for?', 'ar': 'عمّن تهتم؟'},
   'care_add_name':       {'en': 'Full name', 'ar': 'الاسم الكامل'},
   'care_relationship':   {'en': 'Relationship', 'ar': 'صلة القرابة'},
@@ -68,13 +51,11 @@ const Map<String, Map<String, String>> _strings = {
   'care_name_hint':      {'en': 'Enter their name', 'ar': 'أدخل الاسم'},
   'care_name_required':  {'en': 'Please enter a name', 'ar': 'يرجى إدخال الاسم'},
 
-  // ── Bottom navigation bar ──────────────────────────────────────────────────
   'nav_home':            {'en': 'Home', 'ar': 'الرئيسية'},
   'nav_checkin':         {'en': 'Check-in', 'ar': 'تسجيل الحال'},
   'nav_history':         {'en': 'History', 'ar': 'السجل'},
   'nav_profiles':        {'en': 'Profiles', 'ar': 'الملفات'},
 
-  // ── Home screen (screen 4) ─────────────────────────────────────────────────
   'home_greeting_morning': {'en': 'Good morning', 'ar': 'صباح الخير'},
   'home_greeting_afternoon':{'en': 'Good afternoon', 'ar': 'مساء الخير'},
   'home_greeting_evening': {'en': 'Good evening', 'ar': 'مساء الخير'},
@@ -85,7 +66,6 @@ const Map<String, Map<String, String>> _strings = {
   'home_active_profile': {'en': 'Active profile', 'ar': 'الملف النشط'},
   'home_pills_left':     {'en': '{count} pills left', 'ar': 'تبقّى {count} حبة'},
 
-  // ── Add / Edit medicine (screen 5) ────────────────────────────────────────
   'add_med_title':       {'en': 'Add Medicine', 'ar': 'إضافة دواء'},
   'edit_med_title':      {'en': 'Edit Medicine', 'ar': 'تعديل الدواء'},
   'med_name':            {'en': 'Medicine name', 'ar': 'اسم الدواء'},
@@ -100,7 +80,6 @@ const Map<String, Map<String, String>> _strings = {
   'med_saved':           {'en': 'Medicine saved!', 'ar': 'تم حفظ الدواء!'},
   'med_deleted':         {'en': 'Medicine deleted.', 'ar': 'تم حذف الدواء.'},
 
-  // ── Medicine details (screen 6) ────────────────────────────────────────────
   'detail_schedule':     {'en': 'Schedule', 'ar': 'الجدول'},
   'detail_stock':        {'en': 'Stock', 'ar': 'المخزون'},
   'detail_expiry':       {'en': 'Expiry', 'ar': 'الانتهاء'},
@@ -108,24 +87,20 @@ const Map<String, Map<String, String>> _strings = {
   'detail_days_left':    {'en': '{n} days left', 'ar': 'تبقّى {n} يوم'},
   'detail_expired':      {'en': 'Expired', 'ar': 'منتهية الصلاحية'},
 
-  // ── Reminder (screen 7) ───────────────────────────────────────────────────
   'reminder_title':      {'en': 'Reminder', 'ar': 'التذكير'},
   'reminder_take_now':   {'en': 'Take Now', 'ar': 'تناول الآن'},
   'reminder_skip':       {'en': 'Skip', 'ar': 'تخطّى'},
   'reminder_snooze':     {'en': 'Snooze 10 min', 'ar': 'تأجيل 10 دقائق'},
 
-  // ── Notification mock (screen 8) ──────────────────────────────────────────
   'notif_title':         {'en': 'Medicine Reminder', 'ar': 'تذكير بالدواء'},
   'notif_body':          {'en': 'Time to take {name} – {dose}', 'ar': 'حان وقت تناول {name} – {dose}'},
 
-  // ── Profiles (screen 9) ───────────────────────────────────────────────────
   'profiles_title':      {'en': 'Profiles', 'ar': 'الملفات الشخصية'},
   'profile_add':         {'en': 'Add Profile', 'ar': 'إضافة ملف'},
   'profile_switch':      {'en': 'Switch', 'ar': 'تغيير'},
   'profile_active':      {'en': 'Active', 'ar': 'نشط'},
   'profile_consent_given':{'en': 'Consent given', 'ar': 'تم منح الموافقة'},
 
-  // ── Daily check-in (screen 10) ────────────────────────────────────────────
   'checkin_title':       {'en': 'Daily Check-in', 'ar': 'تسجيل الحال اليومي'},
   'checkin_how_feeling': {'en': 'How are you feeling today?', 'ar': 'كيف تشعر اليوم؟'},
   'checkin_symptoms':    {'en': 'Any symptoms?', 'ar': 'هل لديك أعراض؟'},
@@ -134,21 +109,18 @@ const Map<String, Map<String, String>> _strings = {
   'checkin_submit':      {'en': 'Submit Check-in', 'ar': 'إرسال التسجيل'},
   'checkin_saved':       {'en': 'Check-in saved!', 'ar': 'تم حفظ التسجيل!'},
 
-  // ── History (screen 11) ───────────────────────────────────────────────────
   'history_title':       {'en': 'History', 'ar': 'السجل'},
   'history_doses':       {'en': 'Dose Log', 'ar': 'سجل الجرعات'},
   'history_checkins':    {'en': 'Check-ins', 'ar': 'تسجيلات الحال'},
   'history_no_data':     {'en': 'No history yet.', 'ar': 'لا يوجد سجل حتى الآن.'},
   'history_adherence':   {'en': 'Adherence', 'ar': 'الالتزام'},
 
-  // ── Export (screen 12) ────────────────────────────────────────────────────
   'export_title':        {'en': 'Export Record', 'ar': 'تصدير السجل'},
   'export_share':        {'en': 'Share PDF', 'ar': 'مشاركة PDF'},
   'export_period':       {'en': 'Period', 'ar': 'الفترة'},
   'export_last_7':       {'en': 'Last 7 days', 'ar': 'آخر 7 أيام'},
   'export_last_30':      {'en': 'Last 30 days', 'ar': 'آخر 30 يوماً'},
 
-  // ── Assistant (screen 13) ─────────────────────────────────────────────────
   'assistant_title':     {'en': 'Health Assistant', 'ar': 'المساعد الصحي'},
   'assistant_disclaimer':{'en': 'This assistant does not give medical advice.', 'ar': 'هذا المساعد لا يقدم استشارات طبية.'},
   'assistant_source':    {'en': 'Source: WHO', 'ar': 'المصدر: منظمة الصحة العالمية'},
@@ -163,7 +135,6 @@ const Map<String, Map<String, String>> _strings = {
   'assistant_q5':        {'en': 'What is a healthy blood glucose level?', 'ar': 'ما المستوى الطبيعي لسكر الدم؟'},
   'assistant_a5':        {'en': 'According to WHO, a fasting blood glucose of 70–100 mg/dL is normal. 100–125 mg/dL indicates prediabetes.', 'ar': 'وفقاً لمنظمة الصحة العالمية، يتراوح السكر الطبيعي صائماً بين 70-100 ملغ/ديسيليتر. 100-125 يشير إلى مقدمات السكري.'},
 
-  // ── Settings (screen 14) ──────────────────────────────────────────────────
   'settings_title':      {'en': 'Settings', 'ar': 'الإعدادات'},
   'settings_language':   {'en': 'Language', 'ar': 'اللغة'},
   'settings_text_size':  {'en': 'Text size', 'ar': 'حجم النص'},
@@ -180,21 +151,18 @@ const Map<String, Map<String, String>> _strings = {
   'settings_important_body': {'en': 'Dawini stores your records and reminds you. It does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
   'settings_footer':     {'en': 'Dawini - Version 1.0', 'ar': 'دواءِني - الإصدار 1.0'},
 
-  // ── Dose status labels ─────────────────────────────────────────────────────
   'status_taken':        {'en': 'Taken', 'ar': 'تُناول'},
   'status_missed':       {'en': 'Missed', 'ar': 'فُوِّت'},
   'status_late':         {'en': 'Late', 'ar': 'متأخر'},
   'status_skipped':      {'en': 'Skipped', 'ar': 'تُخطِّي'},
   'status_pending':      {'en': 'Pending', 'ar': 'قادم'},
 
-  // ── Relationship labels ────────────────────────────────────────────────────
   'rel_me':              {'en': 'Me', 'ar': 'أنا'},
   'rel_mother':          {'en': 'Mother', 'ar': 'الأم'},
   'rel_father':          {'en': 'Father', 'ar': 'الأب'},
   'rel_child':           {'en': 'Child', 'ar': 'الطفل'},
   'rel_other':           {'en': 'Other', 'ar': 'أخرى'},
 
-  // ── Day-of-week abbreviations ──────────────────────────────────────────────
   'day_mon':             {'en': 'Mon', 'ar': 'ن'},
   'day_tue':             {'en': 'Tue', 'ar': 'ث'},
   'day_wed':             {'en': 'Wed', 'ar': 'ر'},
@@ -203,7 +171,6 @@ const Map<String, Map<String, String>> _strings = {
   'day_sat':             {'en': 'Sat', 'ar': 'س'},
   'day_sun':             {'en': 'Sun', 'ar': 'ح'},
 
-  // ── Phase 3: Home screen (screen 4) ────────────────────────────────────────
   'home_next_dose':      {'en': 'Next dose', 'ar': 'الجرعة التالية'},
   'home_morning_med':    {'en': 'MORNING MEDICINE', 'ar': 'دواء الصباح'},
   'home_afternoon_med':  {'en': 'AFTERNOON MEDICINE', 'ar': 'دواء الظهيرة'},
@@ -219,7 +186,6 @@ const Map<String, Map<String, String>> _strings = {
   'home_tablet_single':  {'en': '1 tablet', 'ar': 'حبة واحدة'},
   'home_tablet_plural':  {'en': '{count} tablets', 'ar': '{count} حبات'},
 
-  // ── Phase 3: Add / Edit medicine (screen 5) ────────────────────────────────
   'add_med_banner':      {'en': 'Write what your doctor or pharmacist told you.', 'ar': 'اكتب ما أخبرك به الطبيب أو الصيدلاني.'},
   'add_med_photo_title': {'en': 'Add medicine photo', 'ar': 'إضافة صورة الدواء'},
   'add_med_photo_sub':   {'en': 'It helps you recognise it', 'ar': 'تساعدك على التعرّف عليه'},
@@ -230,7 +196,6 @@ const Map<String, Map<String, String>> _strings = {
   'add_med_pills_err':   {'en': 'Please enter a valid number of pills', 'ar': 'يرجى إدخال عدد صحيح للحبوب'},
   'add_med_select_date': {'en': 'Select expiry date', 'ar': 'اختر تاريخ الانتهاء'},
 
-  // ── Phase 3: Medicine details (screen 6) ───────────────────────────────────
   'detail_title':        {'en': 'Medicine details', 'ar': 'تفاصيل الدواء'},
   'detail_for_profile':  {'en': 'For {name}', 'ar': 'لـ {name}'},
   'detail_daily_med':    {'en': 'DAILY MEDICINE', 'ar': 'دواء يومي'},
@@ -242,21 +207,18 @@ const Map<String, Map<String, String>> _strings = {
   'detail_delete_title': {'en': 'Delete medicine?', 'ar': 'حذف الدواء؟'},
   'detail_delete_msg':   {'en': 'Are you sure you want to delete {name}?', 'ar': 'هل أنت متأكد من حذف {name}؟'},
 
-  // ── Phase 3: Reminder (screen 7) ───────────────────────────────────────────
   'reminder_for_profile':{'en': 'For: {name}', 'ar': 'لـ: {name}'},
   'reminder_its_time':   {'en': "It's time for your medicine", 'ar': 'حان وقت تناول دوائك'},
   'reminder_taken_btn':  {'en': 'Taken', 'ar': 'تم التناول'},
   'reminder_listen_btn': {'en': 'Listen', 'ar': 'استماع'},
   'reminder_listen_msg': {'en': 'Reading the reminder aloud...', 'ar': 'جارٍ قراءة التذكير بصوت عالٍ...'},
 
-  // ── Phase 3: Notification lock screen (screen 8) ───────────────────────────
   'notif_swipe_unlock':  {'en': 'Swipe up to unlock', 'ar': 'اسحب للأعلى لفتح القفل'},
   'notif_now':           {'en': 'now', 'ar': 'الآن'},
   'notif_header_for':    {'en': 'Medicine reminder - For {name}', 'ar': 'تذكير بالدواء - لـ {name}'},
   'notif_take_tablet':   {'en': 'Take {count} tablet now', 'ar': 'تناول {count} حبة الآن'},
   'notif_mock_date':     {'en': 'Tuesday, 14 May', 'ar': 'الثلاثاء، 14 مايو'},
 
-  // ── Phase 4: Daily check-in (screen 10) ────────────────────────────────────
   'checkin_today_label': {'en': 'TODAY - {date}', 'ar': 'اليوم - {date}'},
   'checkin_mood_very_bad': {'en': 'Very bad', 'ar': 'سيئ جداً'},
   'checkin_mood_bad':    {'en': 'Bad', 'ar': 'سيئ'},
@@ -275,7 +237,6 @@ const Map<String, Map<String, String>> _strings = {
   'checkin_glucose_err': {'en': 'Enter a number between 20 and 600', 'ar': 'أدخل رقماً بين 20 و 600'},
   'checkin_notes_hint':  {'en': 'Anything you want to remember?', 'ar': 'هل هناك شيء تريد تذكّره؟'},
 
-  // ── Phase 4: History (screen 11) ───────────────────────────────────────────
   'history_records_for': {'en': "{name}'s RECORDS", 'ar': 'سجلات {name}'},
   'history_7_days':      {'en': '7 days', 'ar': '7 أيام'},
   'history_30_days':     {'en': '30 days', 'ar': '30 يوماً'},
@@ -287,7 +248,6 @@ const Map<String, Map<String, String>> _strings = {
   'history_glucose_unit': {'en': 'mg/dL', 'ar': 'ملغ/ديسيليتر'},
   'history_glucose_empty': {'en': 'No blood glucose readings in this period.', 'ar': 'لا توجد قراءات لسكر الدم في هذه الفترة.'},
 
-  // ── Phase 4: Export record (screen 12) ─────────────────────────────────────
   'export_question':     {'en': 'Create a PDF record?', 'ar': 'إنشاء سجل PDF؟'},
   'export_subtitle':     {'en': 'Check what will be included before you export.', 'ar': 'تحقق مما سيتم تضمينه قبل التصدير.'},
   'export_profile_label':{'en': 'Profile', 'ar': 'الملف'},
@@ -298,7 +258,6 @@ const Map<String, Map<String, String>> _strings = {
   'export_success_title':{'en': 'PDF record created', 'ar': 'تم إنشاء سجل PDF'},
   'export_success_body': {'en': 'Your health record is ready to share.', 'ar': 'سجلك الصحي جاهز للمشاركة.'},
 
-  // ── Phase 5: Profiles (screen 9) ───────────────────────────────────────────
   'profiles_who_caring': {'en': 'WHO ARE YOU CARING FOR?', 'ar': 'عمّن تهتم؟'},
   'profiles_my_mother':  {'en': 'My mother', 'ar': 'والدتي'},
   'profiles_my_father':  {'en': 'My father', 'ar': 'والدي'},
@@ -312,7 +271,6 @@ const Map<String, Map<String, String>> _strings = {
   'profiles_consent_body':  {'en': '{name} agreed that I can manage their reminders.', 'ar': 'وافق {name} على أن أدير تذكيراته.'},
   'profiles_footer_note':   {'en': 'Dawini stores your records and reminds you. It does not give medical advice.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية.'},
 
-  // ── Phase 5: Assistant (screen 13) ─────────────────────────────────────────
   'assistant_app_title': {'en': 'Dawini assistant', 'ar': 'مساعد دواءِني'},
   'assistant_subtitle':  {'en': 'Safety information', 'ar': 'معلومات السلامة'},
   'assistant_greeting':  {'en': "Hello! Choose a question below. I'll share simple, trusted information.", 'ar': 'مرحباً! اختر سؤالاً أدناه وسأشاركك معلومات بسيطة وموثوقة.'},
@@ -327,7 +285,6 @@ const Map<String, Map<String, String>> _strings = {
   'assistant_a_doctor':  {'en': 'Contact a doctor or pharmacist if you notice unusual side effects, feel unwell, or if symptoms do not improve.', 'ar': 'تواصل مع الطبيب أو الصيدلاني إذا لاحظت أعراضاً جانبية غير معتادة أو شعرت بتوعك أو لم تتحسن الأعراض.'},
   'assistant_disclaimer_short': {'en': 'Dawini does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'دواءِني لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
 
-  // ── Phase 6: Teleconsultation (screens 15–22) ──────────────────────────────
   'tele_demo_banner':    {'en': 'Demo - no real payment or doctor', 'ar': 'تجريبي - لا يوجد دفع حقيقي أو طبيب حقيقي'},
   'tele_talk_doctor':    {'en': 'Talk to a real doctor', 'ar': 'تحدث مع طبيب'},
   'tele_doctors_title':  {'en': 'Doctors', 'ar': 'الأطباء'},
@@ -378,25 +335,21 @@ const Map<String, Map<String, String>> _strings = {
   'doc_price':           {'en': 'Consultation price (DZD)', 'ar': 'سعر الاستشارة (دج)'},
   'doc_languages_label': {'en': 'Languages (comma separated)', 'ar': 'اللغات (مفصولة بفاصلة)'},
   'nav_assistant':       {'en': 'Assistant', 'ar': 'المساعد'},
+  'photo_take':          {'en': 'Take photo', 'ar': 'التقاط صورة'},
+  'photo_gallery':       {'en': 'Choose from gallery', 'ar': 'اختيار من المعرض'},
+  'photo_remove':        {'en': 'Remove photo', 'ar': 'إزالة الصورة'},
+  'photo_change':        {'en': 'Change photo', 'ar': 'تغيير الصورة'},
+  'photo_error':         {'en': 'Could not load the photo', 'ar': 'تعذّر تحميل الصورة'},
 };
 
-// ── Lookup helper ──────────────────────────────────────────────────────────────
-
-/// Returns the translated string for [key] in the given [locale].
-///
-/// [args] is an optional map of placeholder substitutions.
-/// Example: `_translate('home_pills_left', 'en', args: {'count': '42'})`
-/// → `"42 pills left"`
 String _translate(String key, String locale, {Map<String, String>? args}) {
   final table = _strings[key];
   if (table == null) {
-    // Return the key itself so missing strings are obvious during development.
     return '[$key]';
   }
 
   String result = table[locale] ?? table['en'] ?? '[$key]';
 
-  // Substitute {placeholder} tokens.
   if (args != null) {
     for (final entry in args.entries) {
       result = result.replaceAll('{${entry.key}}', entry.value);
@@ -406,19 +359,12 @@ String _translate(String key, String locale, {Map<String, String>? args}) {
   return result;
 }
 
-// ── BuildContext extension ─────────────────────────────────────────────────────
-
-/// Adds `.tr(key)` and `.trArgs(key, args)` to every [BuildContext].
 extension AppLocalizations on BuildContext {
-  /// Returns the UI string for [key] in the active locale.
   String tr(String key) {
     final locale = Provider.of<AppState>(this, listen: false).locale;
     return _translate(key, locale.languageCode);
   }
 
-  /// Like [tr] but with named-argument substitution.
-  ///
-  /// Example: `context.trArgs('notif_body', {'name': 'Metformin', 'dose': '500 mg'})`
   String trArgs(String key, Map<String, String> args) {
     final locale = Provider.of<AppState>(this, listen: false).locale;
     return _translate(key, locale.languageCode, args: args);
