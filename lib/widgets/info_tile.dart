@@ -1,22 +1,12 @@
 // lib/widgets/info_tile.dart
 // ─────────────────────────────────────────────────────────────────────────────
-// InfoTile – a labeled row with a leading icon, used throughout the app
-// for quick pieces of information (dose, expiry, stock count, etc.).
+// InfoTile – a labeled row with a leading icon.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 /// A single row that shows an [icon], a [label], and an optional [value].
-///
-/// Example:
-/// ```dart
-/// InfoTile(
-///   icon: Icons.calendar_today,
-///   label: 'Expiry',
-///   value: '30 Sep 2026',
-/// )
-/// ```
 class InfoTile extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -37,12 +27,11 @@ class InfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(13),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: Row(
           children: [
-            // ── Leading icon in a soft circle ────────────────────────────
             Container(
               width: 42,
               height: 42,
@@ -53,8 +42,6 @@ class InfoTile extends StatelessWidget {
               child: Icon(icon, color: iconColor, size: 20),
             ),
             const SizedBox(width: 12),
-
-            // ── Label + value ─────────────────────────────────────────────
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,12 +52,10 @@ class InfoTile extends StatelessWidget {
                 ],
               ),
             ),
-
-            // ── Optional trailing chevron if tappable ─────────────────────
             if (onTap != null)
-              Icon(
+              const Icon(
                 Icons.chevron_right,
-                color: AppColors.textSecondary,
+                color: AppColors.muted,
                 size: 20,
               ),
           ],

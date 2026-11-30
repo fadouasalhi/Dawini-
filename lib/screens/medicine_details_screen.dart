@@ -1,8 +1,6 @@
 // lib/screens/medicine_details_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 6: Medicine Details
-// Shows medicine photo with profile badge, InfoTiles, Last 7 days adherence
-// circles, Edit button, and Delete button with confirmation dialog.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -26,7 +24,6 @@ class MedicineDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    // Always read the latest copy from AppState in case it was edited.
     final med =
         state.medicines.where((m) => m.id == medicine.id).firstOrNull ??
             medicine;
@@ -39,7 +36,8 @@ class MedicineDetailsScreen extends StatelessWidget {
 
     final pillsLabel = med.pillsPerDose == 1
         ? context.tr('home_tablet_single')
-        : context.trArgs('home_tablet_plural', {'count': '${med.pillsPerDose}'});
+        : context.trArgs(
+            'home_tablet_plural', {'count': '${med.pillsPerDose}'});
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -50,19 +48,19 @@ class MedicineDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Photo + "For <profile>" badge ────────────────────────────
+              // Hero photo height 190, radius 20, white "For <name>" pill with primaryDark text
               Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(20),
                     child: Image.asset(
                       med.photoAsset ?? 'assets/images/pills.jpg',
-                      height: 180,
+                      height: 190,
                       width: double.infinity,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => Container(
-                        height: 180,
-                        color: AppColors.softPink,
+                        height: 190,
+                        color: AppColors.pinkTint,
                         child: const Center(
                           child: Icon(Icons.medication_rounded,
                               size: 64, color: AppColors.primary),
@@ -77,15 +75,15 @@ class MedicineDetailsScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         context.trArgs(
                             'detail_for_profile', {'name': profileName}),
                         style: AppTextStyles.caption.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryDark,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -93,13 +91,11 @@ class MedicineDetailsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-
-              // ── Title + dose ─────────────────────────────────────────────
               Text(
                 context.tr('detail_daily_med'),
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.tealStart,
-                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -108,51 +104,49 @@ class MedicineDetailsScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 '${med.dose} · $pillsLabel',
-                style: AppTextStyles.heading
-                    .copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.heading.copyWith(color: AppColors.muted),
               ),
               const SizedBox(height: 18),
 
-              // ── Four InfoTiles ───────────────────────────────────────────
-              SectionCard(
-                child: Column(
-                  children: [
-                    InfoTile(
-                      icon: Icons.access_time_rounded,
-                      label: context.tr('med_times'),
-                      value: med.times.map(_formatTime).join(' · '),
-                    ),
-                    const Divider(height: 1),
-                    InfoTile(
-                      icon: Icons.calendar_view_week_rounded,
-                      label: context.tr('detail_schedule'),
-                      value: _weekdaysText(context, med.weekdays),
-                    ),
-                    const Divider(height: 1),
-                    InfoTile(
-                      icon: Icons.inventory_2_outlined,
-                      iconColor: med.pillsLeft <= 10
-                          ? AppColors.missed
-                          : AppColors.taken,
-                      label: context.tr('detail_stock'),
-                      value: context.trArgs(
-                          'home_pills_left', {'count': '${med.pillsLeft}'}),
-                    ),
-                    const Divider(height: 1),
-                    InfoTile(
-                      icon: Icons.event_outlined,
-                      iconColor: med.expiresWithin(30)
-                          ? Colors.orange.shade800
-                          : AppColors.primary,
-                      label: context.tr('detail_expiry'),
-                      value: DateFormat.yMMMd(locale).format(med.expiryDate),
-                    ),
-                  ],
+              // Info tiles: surfaceSoft, 1px line border, radius 13, primary icon
+              _StyledInfoBox(
+                child: InfoTile(
+                  icon: Icons.access_time_rounded,
+                  iconColor: AppColors.primary,
+                  label: context.tr('med_times'),
+                  value: med.times.map(_formatTime).join(' · '),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _StyledInfoBox(
+                child: InfoTile(
+                  icon: Icons.calendar_view_week_rounded,
+                  iconColor: AppColors.primary,
+                  label: context.tr('detail_schedule'),
+                  value: _weekdaysText(context, med.weekdays),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _StyledInfoBox(
+                child: InfoTile(
+                  icon: Icons.inventory_2_outlined,
+                  iconColor: AppColors.primary,
+                  label: context.tr('detail_stock'),
+                  value: context.trArgs(
+                      'home_pills_left', {'count': '${med.pillsLeft}'}),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _StyledInfoBox(
+                child: InfoTile(
+                  icon: Icons.event_outlined,
+                  iconColor: AppColors.primary,
+                  label: context.tr('detail_expiry'),
+                  value: DateFormat.yMMMd(locale).format(med.expiryDate),
                 ),
               ),
               const SizedBox(height: 18),
 
-              // ── Last 7 days card ─────────────────────────────────────────
               SectionCard(
                 title: context.tr('detail_last_7_days'),
                 trailing: Text(
@@ -161,7 +155,7 @@ class MedicineDetailsScreen extends StatelessWidget {
                     'total': '$totalDoses',
                   }),
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -187,12 +181,12 @@ class MedicineDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _LegendItem(
-                          color: AppColors.taken,
+                          color: AppColors.takenDot,
                           label: context.tr('status_taken'),
                         ),
                         const SizedBox(width: 20),
                         _LegendItem(
-                          color: AppColors.missed,
+                          color: AppColors.red,
                           label: context.tr('status_missed'),
                         ),
                       ],
@@ -202,7 +196,6 @@ class MedicineDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
 
-              // ── Edit & Delete buttons ────────────────────────────────────
               PrimaryButton(
                 label: context.tr('detail_edit_btn'),
                 icon: Icons.edit_outlined,
@@ -216,16 +209,26 @@ class MedicineDetailsScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 12),
+
+              // Delete: white, 1.5px deleteBorder, red 15px w900 text, radius 15
               OutlinedButton.icon(
                 onPressed: () => _confirmDelete(context, med),
                 icon: const Icon(Icons.delete_outline_rounded),
-                label: Text(context.tr('detail_delete_btn')),
+                label: Text(
+                  context.tr('detail_delete_btn'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.missed,
-                  side: const BorderSide(color: AppColors.missed, width: 1.5),
-                  minimumSize: const Size.fromHeight(52),
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.red,
+                  side:
+                      const BorderSide(color: AppColors.deleteBorder, width: 1.5),
+                  minimumSize: const Size.fromHeight(54),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(15),
                   ),
                 ),
               ),
@@ -252,7 +255,7 @@ class MedicineDetailsScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.missed),
+            style: TextButton.styleFrom(foregroundColor: AppColors.red),
             child: Text(context.tr('delete')),
           ),
         ],
@@ -294,7 +297,24 @@ class MedicineDetailsScreen extends StatelessWidget {
   }
 }
 
-// ── Helper widgets ────────────────────────────────────────────────────────────
+class _StyledInfoBox extends StatelessWidget {
+  final Widget child;
+
+  const _StyledInfoBox({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: AppColors.line, width: 1),
+      ),
+      child: child,
+    );
+  }
+}
 
 class _DayStatusCircle extends StatelessWidget {
   final DateTime date;
@@ -312,10 +332,10 @@ class _DayStatusCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isMissed
-        ? AppColors.missed
+        ? AppColors.red
         : isTaken
-            ? AppColors.taken
-            : AppColors.divider;
+            ? AppColors.takenDot
+            : AppColors.noDayBg;
     final icon = isMissed
         ? Icons.close_rounded
         : isTaken
@@ -326,16 +346,14 @@ class _DayStatusCircle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withAlpha(isTaken || isMissed ? 255 : 70),
-          ),
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
           child: Icon(
             icon,
-            size: 20,
-            color: isTaken || isMissed ? Colors.white : AppColors.textSecondary,
+            size: 16,
+            color:
+                isTaken || isMissed ? AppColors.surface : AppColors.noDayText,
           ),
         ),
         const SizedBox(height: 4),

@@ -1,8 +1,6 @@
 // lib/screens/checkin_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 10: Daily Check-in
-// Allows recording today's mood (1–5), symptoms, optional blood glucose,
-// and notes for the active profile.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -28,7 +26,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
   final _glucoseController = TextEditingController();
   final _notesController = TextEditingController();
 
-  int _selectedMood = 4; // Default: Good
+  int _selectedMood = 4;
   final Set<String> _selectedSymptoms = {};
   final List<String> _customSymptoms = [];
 
@@ -97,7 +95,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
       SnackBar(content: Text(context.tr('checkin_saved'))),
     );
 
-    // Reset form
     setState(() {
       _selectedMood = 4;
       _selectedSymptoms.clear();
@@ -129,12 +126,11 @@ class _CheckInScreenState extends State<CheckInScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ── Header ─────────────────────────────────────────────────
                 Text(
                   context.trArgs('checkin_today_label', {'date': dateStr}),
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.tealStart,
-                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -145,7 +141,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // ── Mood selector ──────────────────────────────────────────
                 SectionCard(
                   title: context.tr('checkin_how_feeling'),
                   child: _MoodRow(
@@ -155,7 +150,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Symptoms chips ─────────────────────────────────────────
                 SectionCard(
                   title: context.tr('checkin_symptoms'),
                   child: Wrap(
@@ -163,67 +157,134 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     runSpacing: 8,
                     children: [
                       for (final item in symptomKeys)
-                        FilterChip(
-                          label: Text(item.$2),
-                          selected: _selectedSymptoms.contains(item.$1),
-                          selectedColor: AppColors.softPink,
-                          checkmarkColor: AppColors.missed,
-                          onSelected: (selected) {
+                        _SymptomChip(
+                          label: item.$2,
+                          isSelected: _selectedSymptoms.contains(item.$1),
+                          onTap: () {
                             setState(() {
-                              if (selected) {
-                                _selectedSymptoms.add(item.$1);
-                              } else {
+                              if (_selectedSymptoms.contains(item.$1)) {
                                 _selectedSymptoms.remove(item.$1);
+                              } else {
+                                _selectedSymptoms.add(item.$1);
                               }
                             });
                           },
                         ),
                       for (final custom in _customSymptoms)
-                        FilterChip(
-                          label: Text(custom),
-                          selected: _selectedSymptoms.contains(custom),
-                          selectedColor: AppColors.softPink,
-                          checkmarkColor: AppColors.missed,
-                          onSelected: (selected) {
+                        _SymptomChip(
+                          label: custom,
+                          isSelected: _selectedSymptoms.contains(custom),
+                          onTap: () {
                             setState(() {
-                              if (selected) {
-                                _selectedSymptoms.add(custom);
-                              } else {
+                              if (_selectedSymptoms.contains(custom)) {
                                 _selectedSymptoms.remove(custom);
+                              } else {
+                                _selectedSymptoms.add(custom);
                               }
                             });
                           },
                         ),
-                      ActionChip(
-                        label: Text(context.tr('checkin_sym_other')),
-                        onPressed: _addCustomSymptom,
-                        backgroundColor: AppColors.primary.withAlpha(20),
-                        side: const BorderSide(color: AppColors.primary),
+                      InkWell(
+                        onTap: _addCustomSymptom,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 39),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                                color: AppColors.primary, width: 1.5),
+                          ),
+                          child: Text(
+                            context.tr('checkin_sym_other'),
+                            style: AppTextStyles.body.copyWith(
+                              color: AppColors.primaryDark,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
 
-                // ── Optional blood glucose measurement ─────────────────────
-                SectionCard(
-                  title: context.tr('checkin_measurement'),
+                // Measurement card: surfaceSoft, 1px line border, radius 15
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceSoft,
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: AppColors.line, width: 1),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        context.tr('checkin_measurement'),
+                        style: AppTextStyles.heading,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        context.tr('checkin_glucose'),
+                        style: AppTextStyles.subheading,
+                      ),
+                      const SizedBox(height: 10),
+                      // Glucose input 25px w900 with 1.5px primary border & attached unit button
                       TextFormField(
                         controller: _glucoseController,
+                        style: AppTextStyles.displayTitle.copyWith(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900,
+                        ),
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
                         decoration: InputDecoration(
-                          labelText: context.tr('checkin_glucose'),
-                          suffixText: context.tr('history_glucose_unit'),
+                          filled: true,
+                          fillColor: AppColors.surface,
                           helperText: context.tr('checkin_glucose_helper'),
                           helperMaxLines: 2,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: const BorderSide(
+                                color: AppColors.primary, width: 1.5),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: const BorderSide(
+                                color: AppColors.primary, width: 1.5),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: const BorderSide(
+                                color: AppColors.primary, width: 2),
+                          ),
+                          suffixIcon: Container(
+                            margin: const EdgeInsetsDirectional.all(4),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  context.tr('history_glucose_unit'),
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.surface,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         validator: (v) {
                           final raw = (v ?? '').trim();
-                          if (raw.isEmpty) return null; // optional
+                          if (raw.isEmpty) return null;
                           final numVal = double.tryParse(raw);
                           if (numVal == null || numVal < 20 || numVal > 600) {
                             return context.tr('checkin_glucose_err');
@@ -236,20 +297,30 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Notes ──────────────────────────────────────────────────
+                // Notes field radius 11, 1.5px inputBorder
                 SectionCard(
                   title: context.tr('checkin_notes'),
                   child: TextFormField(
                     controller: _notesController,
+                    style: AppTextStyles.inputText,
                     maxLines: 3,
                     decoration: InputDecoration(
                       hintText: context.tr('checkin_notes_hint'),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(11),
+                        borderSide: const BorderSide(
+                            color: AppColors.inputBorder, width: 1.5),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(11),
+                        borderSide: const BorderSide(
+                            color: AppColors.inputBorder, width: 1.5),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
 
-                // ── Save button ────────────────────────────────────────────
                 PrimaryButton(
                   label: context.tr('save'),
                   icon: Icons.check_rounded,
@@ -265,7 +336,44 @@ class _CheckInScreenState extends State<CheckInScreen> {
   }
 }
 
-// ── Helper widget ─────────────────────────────────────────────────────────────
+class _SymptomChip extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _SymptomChip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 39),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.pinkSoft : AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppColors.pink : AppColors.line,
+            width: 1.5,
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.body.copyWith(
+            color: isSelected ? AppColors.textOnPink : AppColors.ink,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _MoodRow extends StatelessWidget {
   final int selectedMood;
@@ -286,47 +394,43 @@ class _MoodRow extends StatelessWidget {
       (5, '😁', context.tr('checkin_mood_great')),
     ];
 
-    return Row(
+    return Wrap(
+      spacing: 6,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
       children: moods.map((m) {
         final isSelected = m.$1 == selectedMood;
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: InkWell(
-              onTap: () => onSelect(m.$1),
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.softPink : Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isSelected ? AppColors.missed : AppColors.divider,
-                    width: isSelected ? 2 : 1,
+        return InkWell(
+          onTap: () => onSelect(m.$1),
+          borderRadius: BorderRadius.circular(13),
+          child: Container(
+            width: 61,
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.pinkSoft : AppColors.surface,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: isSelected ? AppColors.pink : AppColors.transparent,
+                width: 2,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(m.$2, style: const TextStyle(fontSize: 26)),
+                const SizedBox(height: 4),
+                Text(
+                  m.$3,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    fontSize: 10,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                    color: isSelected ? AppColors.textOnPink : AppColors.muted,
                   ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(m.$2, style: const TextStyle(fontSize: 26)),
-                    const SizedBox(height: 4),
-                    Text(
-                      m.$3,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(
-                        fontSize: 10,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w400,
-                        color: isSelected
-                            ? AppColors.missed
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
           ),
         );

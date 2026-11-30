@@ -1,113 +1,198 @@
 // lib/theme/app_theme.dart
 // ─────────────────────────────────────────────────────────────────────────────
-// Dawini Design System
-// Defines all brand colors, text styles, and the Material 3 ThemeData.
+// Dawini Design System — Single source of truth for all colors, gradients,
+// typography, and Material 3 ThemeData.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
 
-/// ── Brand colors ─────────────────────────────────────────────────────────────
+/// ── Brand colors & gradients ──────────────────────────────────────────────────
 class AppColors {
-  AppColors._(); // prevent instantiation
+  AppColors._();
 
-  /// Light background used as the scaffold/page background
-  static const Color background = Color(0xFFEEF6FC);
+  // Backgrounds & surfaces
+  static const Color background = Color(0xFFEAF7FF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceSoft = Color(0xFFF2F9FD);
+  static const Color surface94 = Color(0xF0FFFFFF); // 94% white
 
-  /// Primary brand blue (app bar, active icons, primary text accents)
-  static const Color primary = Color(0xFF1E73BE);
+  // Primary blues
+  static const Color primary = Color(0xFF1679B8);
+  static const Color primaryDark = Color(0xFF0B588B);
+  static const Color primarySoft = Color(0xFFDDF3FF);
 
-  /// Teal gradient – start (top / left)
-  static const Color tealStart = Color(0xFF13788A);
+  // Main teal button gradient
+  static const Color buttonStart = Color(0xFF147D80);
+  static const Color buttonEnd = Color(0xFF086568);
+  static const Color buttonShadow = Color(0x42147D80); // 26% opacity
 
-  /// Teal gradient – end (bottom / right)
-  static const Color tealEnd = Color(0xFF0F5F66);
+  // Greens (taken / privacy)
+  static const Color green = Color(0xFF24865C);
+  static const Color greenSoft = Color(0xFFE1F6EB);
+  static const Color takenDot = Color(0xFF2B9663);
+  static const Color textOnGreen = Color(0xFF175F43);
 
-  /// Soft pink accent (card highlights, feminine touches)
-  static const Color softPink = Color(0xFFF8E1EA);
+  // Pinks & alerts
+  static const Color pink = Color(0xFFDC6590);
+  static const Color pinkAccent = Color(0xFFE06B8F);
+  static const Color pinkSoft = Color(0xFFF9E7EF);
+  static const Color alertSoft = Color(0xFFFCE8F0);
+  static const Color pinkTint = Color(0xFFFFF7F5);
 
-  /// Green used for "taken" dose status
-  static const Color taken = Color(0xFF2E9E5B);
+  // Red (missed / delete)
+  static const Color red = Color(0xFFBD425D);
+  static const Color deleteBorder = Color(0xFFE5A6B5);
 
-  /// Crimson used for "missed" dose status
-  static const Color missed = Color(0xFFC2385A);
+  // Text
+  static const Color ink = Color(0xFF273244);
+  static const Color muted = Color(0xFF617083);
+  static const Color navUnselected = Color(0xFF657875);
 
-  /// Neutral card surface
-  static const Color cardSurface = Colors.white;
+  // Borders & neutral indicators
+  static const Color line = Color(0xFFD4E7F2);
+  static const Color inputBorder = Color(0xFFA8B9B5);
+  static const Color noDayBg = Color(0xFFD9E4E1);
+  static const Color noDayText = Color(0xFF5D706D);
+  static const Color chartGrid = Color(0xFFDFEAE7);
 
-  /// Subtle divider / border colour
-  static const Color divider = Color(0xFFD0E4F5);
+  // Progress & contrast text tokens
+  static const Color progressFill = Color(0xFF80D0B8);
+  static const Color textOnPink = Color(0xFF8B3F37);
+  static const Color textOnPinkDark = Color(0xFF75354E);
+  static const Color textOnPinkDeep = Color(0xFF713248);
+  static const Color textOnAlert = Color(0xFF6E3B11);
 
-  /// Dark text (high-contrast for elderly users)
-  static const Color textDark = Color(0xFF1A1A2E);
+  // Component-specific borders & selected fills
+  static const Color photoBoxBorder = Color(0xFFE3A49C);
+  static const Color nextDoseBorder = Color(0xFF9ED7F5);
+  static const Color selectedLanguageCard = Color(0xFFF3FAFF);
+  static const Color selectedUseCard = Color(0xFFF4FBFF);
+  static const Color bigConsent = Color(0xFFF3FAFF);
 
-  /// Secondary text (subtitles, hints)
-  static const Color textSecondary = Color(0xFF5A6A7A);
+  // Shadows & translucent overlays
+  static const Color cardShadow = Color(0x24314A63); // #314A63 at 14%
+  static const Color shadowSoft = Color(0x14000000);
+  static const Color whiteOverlay = Color(0x38FFFFFF); // 22% white
+  static const Color white70 = Color(0xB3FFFFFF);
+  static const Color white30 = Color(0x4DFFFFFF);
+  static const Color lockGlowBlue = Color(0x6B71D6EE); // 42%
+  static const Color lockGlowPink = Color(0x6BF287AE); // 42%
+  static const Color transparent = Color(0x00000000);
 
-  /// The teal gradient used by PrimaryButton
-  static const LinearGradient tealGradient = LinearGradient(
-    colors: [tealStart, tealEnd],
+  // Gradients
+  static const LinearGradient buttonGradient = LinearGradient(
+    colors: [buttonStart, buttonEnd],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient nextDoseGradient = LinearGradient(
+    colors: [Color(0xFFD9F1FF), Color(0xFFEEF9FF), Color(0xFFFBE9F2)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient onboardingGradient = LinearGradient(
+    colors: [Color(0xFFF2FAFF), Color(0x7AFFFFFF), Color(0xFFFFF7FB)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static const LinearGradient illustrationGradient = LinearGradient(
+    colors: [primarySoft, pinkSoft],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient textPreviewGradient = LinearGradient(
+    colors: [primarySoft, Color(0xFFF5FBFF)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient assistantAvatarGradient = LinearGradient(
+    colors: [primary, Color(0xFF6D71C9)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient chatBackgroundGradient = LinearGradient(
+    colors: [Color(0xFFF4FAFF), surface],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static const LinearGradient lockScreenGradient = LinearGradient(
+    colors: [Color(0xFF07558A), Color(0xFF1686BD), Color(0xFF8B5D97)],
+    begin: Alignment(-0.34, -1.0),
+    end: Alignment(0.34, 1.0),
   );
 }
 
 /// ── Text styles ───────────────────────────────────────────────────────────────
-/// All sizes are design-time values; the actual rendered size is multiplied
-/// by the user's textScaleFactor (set in AppState → MediaQuery wrapper).
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String _fontFamily = 'sans-serif'; // system font – no extra assets needed
+  static const String _fontFamily = 'Roboto';
+  static const List<String> _fontFallback = ['Noto Sans', 'Arial'];
 
-  /// Large, bold screen title (e.g. "Good morning, Nadia")
   static const TextStyle displayTitle = TextStyle(
     fontFamily: _fontFamily,
+    fontFamilyFallback: _fontFallback,
     fontSize: 26,
-    fontWeight: FontWeight.w800,
-    color: AppColors.textDark,
+    fontWeight: FontWeight.w900,
+    color: AppColors.ink,
     height: 1.2,
   );
 
-  /// Section / card heading
   static const TextStyle heading = TextStyle(
     fontFamily: _fontFamily,
+    fontFamilyFallback: _fontFallback,
     fontSize: 20,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textDark,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
   );
 
-  /// Sub-heading or tile title
   static const TextStyle subheading = TextStyle(
     fontFamily: _fontFamily,
+    fontFamilyFallback: _fontFallback,
     fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textDark,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
   );
 
-  /// Body copy
   static const TextStyle body = TextStyle(
     fontFamily: _fontFamily,
+    fontFamilyFallback: _fontFallback,
     fontSize: 15,
     fontWeight: FontWeight.w400,
-    color: AppColors.textDark,
+    color: AppColors.ink,
     height: 1.5,
   );
 
-  /// Smaller caption / hint
   static const TextStyle caption = TextStyle(
     fontFamily: _fontFamily,
+    fontFamilyFallback: _fontFallback,
     fontSize: 13,
     fontWeight: FontWeight.w400,
-    color: AppColors.textSecondary,
+    color: AppColors.muted,
   );
 
-  /// Button label
+  static const TextStyle inputText = TextStyle(
+    fontFamily: _fontFamily,
+    fontFamilyFallback: _fontFallback,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
+  );
+
   static const TextStyle button = TextStyle(
     fontFamily: _fontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w700,
-    color: Colors.white,
-    letterSpacing: 0.5,
+    fontFamilyFallback: _fontFallback,
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    color: AppColors.surface,
+    letterSpacing: 0.2,
   );
 }
 
@@ -116,98 +201,115 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get light {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+    const colorScheme = ColorScheme.light(
       primary: AppColors.primary,
-      surface: AppColors.cardSurface,
-      surfaceContainerHighest: AppColors.background,
+      secondary: AppColors.pink,
+      error: AppColors.red,
+      surface: AppColors.surface,
+      onSurface: AppColors.ink,
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTextStyles._fontFamily,
       colorScheme: colorScheme,
-
-      // Page background
       scaffoldBackgroundColor: AppColors.background,
-
-      // AppBar
-      appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: AppTextStyles.heading.copyWith(color: Colors.white),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) => Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(
+            color: AppColors.surfaceSoft,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.ink,
+            size: 22,
+          ),
+        ),
       ),
-
-      // Cards
+      appBarTheme: AppBarTheme(
+        toolbarHeight: 82,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        shape: const Border(
+          bottom: BorderSide(color: AppColors.line, width: 1),
+        ),
+        titleTextStyle: AppTextStyles.heading.copyWith(
+          fontSize: 27,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.54,
+          color: AppColors.ink,
+        ),
+      ),
       cardTheme: CardThemeData(
-        color: AppColors.cardSurface,
-        elevation: 2,
-        shadowColor: AppColors.primary.withAlpha(30),
+        color: AppColors.surface,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppColors.line, width: 1),
         ),
         margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
       ),
-
-      // ElevatedButton (fallback; primary buttons use PrimaryButton widget)
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
+          foregroundColor: AppColors.surface,
+          minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(15),
           ),
           textStyle: AppTextStyles.button,
         ),
       ),
-
-      // TextButton
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: AppTextStyles.subheading,
         ),
       ),
-
-      // BottomNavigationBar
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Colors.white,
-        selectedItemColor: AppColors.tealStart,
-        unselectedItemColor: AppColors.textSecondary,
+        backgroundColor: AppColors.surface,
+        selectedItemColor: AppColors.primaryDark,
+        unselectedItemColor: AppColors.navUnselected,
+        selectedLabelStyle:
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        unselectedLabelStyle:
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         showUnselectedLabels: true,
         type: BottomNavigationBarType.fixed,
-        elevation: 8,
+        elevation: 0,
       ),
-
-      // Input fields
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surface,
+        constraints: const BoxConstraints(minHeight: 48),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.divider),
+          borderRadius: BorderRadius.circular(10),
+          borderSide:
+              const BorderSide(color: AppColors.inputBorder, width: 1.5),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.divider),
+          borderRadius: BorderRadius.circular(10),
+          borderSide:
+              const BorderSide(color: AppColors.inputBorder, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       ),
-
-      // Divider
       dividerTheme: const DividerThemeData(
-        color: AppColors.divider,
+        color: AppColors.line,
         thickness: 1,
         space: 16,
       ),
-
-      // Global text theme
       textTheme: const TextTheme(
         displayLarge: AppTextStyles.displayTitle,
         headlineMedium: AppTextStyles.heading,
