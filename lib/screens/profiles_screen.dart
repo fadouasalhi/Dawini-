@@ -1,8 +1,6 @@
 // lib/screens/profiles_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 9: Profiles
-// Lets caregivers switch between profiles, add a new care profile, manage
-// consent, open Settings, or open the Dawini Safety Assistant.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -13,7 +11,6 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/profile_avatar.dart';
-import '../widgets/section_card.dart';
 import 'assistant_screen.dart';
 import 'care_profile_screen.dart';
 import 'settings_screen.dart';
@@ -48,12 +45,11 @@ class ProfilesScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Header ─────────────────────────────────────────────────
               Text(
                 context.tr('profiles_who_caring'),
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.tealStart,
-                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -64,19 +60,19 @@ class ProfilesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // ── Profile list ───────────────────────────────────────────
               for (final profile in state.profiles) ...[
                 _ProfileCard(
                   profile: profile,
                   isActive: profile.id == active.id,
-                  relationshipText: _relationshipText(context, profile.relationship),
+                  relationshipText:
+                      _relationshipText(context, profile.relationship),
                   onTap: () => context.read<AppState>().switchProfile(profile),
                 ),
                 const SizedBox(height: 10),
               ],
               const SizedBox(height: 6),
 
-              // ── + Add profile button ───────────────────────────────────
+              // Outline button: white, 1.5px primary border, primaryDark text, radius 13, min height 49
               OutlinedButton.icon(
                 onPressed: () {
                   Navigator.push(
@@ -87,40 +83,53 @@ class ProfilesScreen extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: Text(context.tr('profile_add')),
+                label: Text(
+                  context.tr('profile_add'),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.primaryDark,
                   side: const BorderSide(color: AppColors.primary, width: 1.5),
-                  minimumSize: const Size.fromHeight(52),
+                  minimumSize: const Size.fromHeight(49),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(13),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
 
-              // ── Settings section ───────────────────────────────────────
-              SectionCard(
-                title: context.tr('settings_title'),
+              // Settings list: 1px line border, radius 15, dividers line
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: AppColors.line, width: 1),
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(context.tr('settings_title'),
+                        style: AppTextStyles.heading),
+                    const SizedBox(height: 8),
                     InfoTile(
                       icon: Icons.language_rounded,
                       label: context.tr('settings_language'),
                       value: currentLang,
                       onTap: () => _openSettings(context),
                     ),
-                    const Divider(height: 1),
+                    const Divider(height: 1, color: AppColors.line),
                     InfoTile(
                       icon: Icons.text_fields_rounded,
                       label: context.tr('settings_text_size'),
                       value: _textSizeLabel(context, state.textSize),
                       onTap: () => _openSettings(context),
                     ),
-                    const Divider(height: 1),
+                    const Divider(height: 1, color: AppColors.line),
                     InfoTile(
                       icon: Icons.lock_outline_rounded,
-                      iconColor: AppColors.taken,
+                      iconColor: AppColors.green,
                       label: context.tr('profiles_privacy_row'),
                       value: context.tr('profiles_privacy_value'),
                       onTap: () => _openSettings(context),
@@ -130,12 +139,17 @@ class ProfilesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // ── Assistant row ──────────────────────────────────────────
-              SectionCard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: AppColors.line, width: 1),
+                ),
                 child: InfoTile(
                   icon: Icons.favorite_rounded,
-                  iconColor: AppColors.missed,
+                  iconColor: AppColors.pinkAccent,
                   label: context.tr('assistant_app_title'),
                   value: context.tr('profiles_assistant_sub'),
                   onTap: () {
@@ -149,20 +163,17 @@ class ProfilesScreen extends StatelessWidget {
                 ),
               ),
 
-              // ── Consent card (hidden for "Me" profile) ─────────────────
               if (active.relationship != Relationship.me) ...[
                 const SizedBox(height: 16),
                 _ConsentCard(
                   profile: active,
-                  onChanged: (val) => context
+                  onTap: () => context
                       .read<AppState>()
-                      .setConsent(active.id, val ?? false),
+                      .setConsent(active.id, !active.hasConsent),
                 ),
               ],
 
               const SizedBox(height: 20),
-
-              // ── Footer disclaimer ──────────────────────────────────────
               Text(
                 context.tr('profiles_footer_note'),
                 textAlign: TextAlign.center,
@@ -210,8 +221,6 @@ class ProfilesScreen extends StatelessWidget {
   }
 }
 
-// ── Helper widgets ────────────────────────────────────────────────────────────
-
 class _ProfileCard extends StatelessWidget {
   final Profile profile;
   final bool isActive;
@@ -233,20 +242,21 @@ class _ProfileCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(15),
       child: Container(
+        constraints: const BoxConstraints(minHeight: 74),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.primary.withAlpha(18) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: isActive ? AppColors.pinkTint : AppColors.surface,
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isActive ? AppColors.primary : AppColors.divider,
-            width: isActive ? 2 : 1.5,
+            color: isActive ? AppColors.pink : AppColors.line,
+            width: 1.5,
           ),
         ),
         child: Row(
           children: [
-            ProfileAvatar(profile: profile, size: 52, showBadge: isActive),
+            ProfileAvatar(profile: profile, size: 50, showBadge: isActive),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -256,9 +266,7 @@ class _ProfileCard extends StatelessWidget {
                   Text(
                     subtitle,
                     style: AppTextStyles.caption.copyWith(
-                      color: isActive
-                          ? AppColors.taken
-                          : AppColors.textSecondary,
+                      color: isActive ? AppColors.pink : AppColors.muted,
                       fontWeight:
                           isActive ? FontWeight.w700 : FontWeight.w400,
                     ),
@@ -267,10 +275,18 @@ class _ProfileCard extends StatelessWidget {
               ),
             ),
             if (isActive)
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.taken,
-                size: 28,
+              Container(
+                width: 28,
+                height: 28,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: AppColors.surface,
+                  size: 18,
+                ),
               ),
           ],
         ),
@@ -281,38 +297,71 @@ class _ProfileCard extends StatelessWidget {
 
 class _ConsentCard extends StatelessWidget {
   final Profile profile;
-  final ValueChanged<bool?> onChanged;
+  final VoidCallback onTap;
 
   const _ConsentCard({
     required this.profile,
-    required this.onChanged,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 14, 10),
-      decoration: BoxDecoration(
-        color: AppColors.softPink,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.missed.withAlpha(70), width: 1.5),
-      ),
-      child: CheckboxListTile(
-        value: profile.hasConsent,
-        onChanged: onChanged,
-        activeColor: AppColors.missed,
-        controlAffinity: ListTileControlAffinity.leading,
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          context.trArgs('profiles_consent_title', {'name': profile.name}),
-          style: AppTextStyles.subheading.copyWith(color: AppColors.missed),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.pinkSoft,
+          borderRadius: BorderRadius.circular(14),
         ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            context.trArgs('profiles_consent_body', {'name': profile.name}),
-            style: AppTextStyles.body,
-          ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Custom 26px checkbox with primary fill
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color:
+                    profile.hasConsent ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(
+                  color:
+                      profile.hasConsent ? AppColors.primary : AppColors.line,
+                  width: 1.5,
+                ),
+              ),
+              child: profile.hasConsent
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: AppColors.surface,
+                      size: 18,
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.trArgs(
+                        'profiles_consent_title', {'name': profile.name}),
+                    style: AppTextStyles.subheading
+                        .copyWith(color: AppColors.textOnPinkDark),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    context.trArgs(
+                        'profiles_consent_body', {'name': profile.name}),
+                    style: AppTextStyles.body
+                        .copyWith(color: AppColors.textOnPinkDark),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

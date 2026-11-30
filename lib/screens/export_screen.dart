@@ -1,7 +1,6 @@
 // lib/screens/export_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 12: Export Record
-// Preview screen before creating a simulated PDF health record.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -12,7 +11,6 @@ import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/profile_avatar.dart';
-import '../widgets/section_card.dart';
 
 /// Export record confirmation screen.
 class ExportScreen extends StatelessWidget {
@@ -33,23 +31,26 @@ class ExportScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Document icon + heading ────────────────────────────────
+              // Icon box 76px radius 22 with illustrationGradient, rotated -3deg
               Center(
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(25),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.picture_as_pdf_rounded,
-                    color: AppColors.primary,
-                    size: 36,
+                child: Transform.rotate(
+                  angle: -3 * 3.14159265 / 180,
+                  child: Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.illustrationGradient,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: const Icon(
+                      Icons.picture_as_pdf_rounded,
+                      color: AppColors.primary,
+                      size: 38,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
                 context.tr('export_question'),
                 textAlign: TextAlign.center,
@@ -59,13 +60,18 @@ class ExportScreen extends StatelessWidget {
               Text(
                 context.tr('export_subtitle'),
                 textAlign: TextAlign.center,
-                style: AppTextStyles.body
-                    .copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.body.copyWith(color: AppColors.muted),
               ),
               const SizedBox(height: 24),
 
-              // ── Summary rows ───────────────────────────────────────────
-              SectionCard(
+              // Rows in a 1px line bordered box, radius 16
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.line, width: 1),
+                ),
                 child: Column(
                   children: [
                     Padding(
@@ -110,23 +116,22 @@ class ExportScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
-              // ── Privacy note ───────────────────────────────────────────
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.taken.withAlpha(22),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.taken.withAlpha(80)),
+                  color: AppColors.greenSoft,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.lock_outline_rounded,
-                        color: AppColors.taken),
+                        color: AppColors.textOnGreen),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         context.tr('export_privacy_note'),
-                        style: AppTextStyles.body,
+                        style: AppTextStyles.body
+                            .copyWith(color: AppColors.textOnGreen),
                       ),
                     ),
                   ],
@@ -134,7 +139,6 @@ class ExportScreen extends StatelessWidget {
               ),
               const SizedBox(height: 28),
 
-              // ── Create PDF & Cancel ────────────────────────────────────
               PrimaryButton(
                 label: context.tr('export_create_btn'),
                 icon: Icons.download_rounded,
@@ -143,7 +147,7 @@ class ExportScreen extends StatelessWidget {
                     context: context,
                     builder: (dialogCtx) => AlertDialog(
                       icon: const Icon(Icons.check_circle_rounded,
-                          color: AppColors.taken, size: 48),
+                          color: AppColors.green, size: 48),
                       title: Text(context.tr('export_success_title')),
                       content: Text(
                         context.tr('export_success_body'),
@@ -165,6 +169,7 @@ class ExportScreen extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.pop(context),
+                style: TextButton.styleFrom(foregroundColor: AppColors.muted),
                 child: Text(context.tr('cancel')),
               ),
             ],
