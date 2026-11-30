@@ -1,7 +1,6 @@
 // lib/widgets/medicine_calendar_card.dart
 // ─────────────────────────────────────────────────────────────────────────────
-// MedicineCalendarCard – displays a month-style grid of colored day circles
-// (taken, late, missed, or no dose) plus a legend.
+// MedicineCalendarCard – month-style grid of colored day circles + legend.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -18,70 +17,78 @@ class MedicineCalendarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SectionCard(
-      title: context.tr('history_calendar_title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: days.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-            ),
-            itemBuilder: (context, i) {
-              final item = days[i];
-              final color = _colorFor(item.status);
-              final hasStatus = item.status != null;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppColors.line, width: 1),
+      ),
+      child: SectionCard(
+        title: context.tr('history_calendar_title'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: days.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+              ),
+              itemBuilder: (context, i) {
+                final item = days[i];
+                final color = _colorFor(item.status);
+                final hasStatus = item.status != null;
 
-              return Tooltip(
-                message: '${item.date.day}/${item.date.month}',
-                child: Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
-                  ),
-                  child: Text(
-                    '${item.date.day}',
-                    style: AppTextStyles.caption.copyWith(
-                      color: hasStatus ? Colors.white : AppColors.textSecondary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
+                return Tooltip(
+                  message: '${item.date.day}/${item.date.month}',
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color,
+                    ),
+                    child: Text(
+                      '${item.date.day}',
+                      style: AppTextStyles.caption.copyWith(
+                        color:
+                            hasStatus ? AppColors.surface : AppColors.noDayText,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
+                );
+              },
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                _LegendDot(
+                  color: AppColors.green,
+                  label: context.tr('status_taken'),
                 ),
-              );
-            },
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 14,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              _LegendDot(
-                color: AppColors.taken,
-                label: context.tr('status_taken'),
-              ),
-              _LegendDot(
-                color: const Color(0xFFE57399),
-                label: context.tr('status_late'),
-              ),
-              _LegendDot(
-                color: AppColors.missed,
-                label: context.tr('status_missed'),
-              ),
-              _LegendDot(
-                color: Colors.grey.shade300,
-                label: context.tr('history_no_dose'),
-              ),
-            ],
-          ),
-        ],
+                _LegendDot(
+                  color: AppColors.pinkAccent,
+                  label: context.tr('status_late'),
+                ),
+                _LegendDot(
+                  color: AppColors.red,
+                  label: context.tr('status_missed'),
+                ),
+                _LegendDot(
+                  color: AppColors.noDayBg,
+                  label: context.tr('history_no_dose'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -89,15 +96,15 @@ class MedicineCalendarCard extends StatelessWidget {
   Color _colorFor(DoseStatus? status) {
     switch (status) {
       case DoseStatus.taken:
-        return AppColors.taken;
+        return AppColors.green;
       case DoseStatus.late:
-        return const Color(0xFFE57399);
+        return AppColors.pinkAccent;
       case DoseStatus.missed:
-        return AppColors.missed;
+        return AppColors.red;
       case DoseStatus.skipped:
       case DoseStatus.pending:
       case null:
-        return Colors.grey.shade300;
+        return AppColors.noDayBg;
     }
   }
 }

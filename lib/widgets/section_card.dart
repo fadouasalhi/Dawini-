@@ -1,20 +1,12 @@
 // lib/widgets/section_card.dart
 // ─────────────────────────────────────────────────────────────────────────────
-// SectionCard – a rounded white card used to group related content.
+// SectionCard – rounded white card with a 1px line border.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// A rounded white card with an optional title and trailing widget.
-///
-/// Example:
-/// ```dart
-/// SectionCard(
-///   title: "Today's Medicines",
-///   child: Column(children: [...]),
-/// )
-/// ```
+/// A rounded white card (radius 18, 1px line border) with optional title.
 class SectionCard extends StatelessWidget {
   final String? title;
   final Widget child;
@@ -33,34 +25,25 @@ class SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withAlpha(20),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Optional section header ──────────────────────────────────────
           if (title != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(title!, style: AppTextStyles.heading),
+                  Expanded(child: Text(title!, style: AppTextStyles.heading)),
                   // ignore: use_null_aware_elements
                   if (trailing != null) trailing!,
                 ],
               ),
             ),
-
-          // ── Card body ────────────────────────────────────────────────────
           Padding(
             padding: title != null
                 ? EdgeInsets.fromLTRB(

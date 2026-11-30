@@ -1,7 +1,6 @@
 // lib/screens/care_profile_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 3: Care for someone / Add care profile
-// Creates a new profile for a family member, sets it active, and opens Home.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -27,7 +26,6 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
 
   Relationship _selectedRelationship = Relationship.mother;
 
-  // Placeholder photo choices bundled in assets/images/
   static const List<String> _samplePhotos = [
     'assets/images/mama.jpg',
     'assets/images/nadia.jpg',
@@ -55,7 +53,7 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
       name: _nameController.text.trim(),
       relationship: _selectedRelationship,
       photoAsset: _samplePhotos[_photoIndex],
-      hasConsent: true, // Demo: consent assumed
+      hasConsent: true,
     );
 
     state.addProfile(newProfile);
@@ -83,39 +81,34 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ── Two-step progress bar ─────────────────────────────────
                 const _TwoStepProgressBar(currentStep: 2),
                 const SizedBox(height: 20),
-
-                // ── Heading ───────────────────────────────────────────────
                 Text(
                   context.tr('care_who_help'),
                   style: AppTextStyles.displayTitle,
                 ),
                 const SizedBox(height: 24),
-
-                // ── Circular photo placeholder + Change photo ─────────────
                 Center(
                   child: Column(
                     children: [
                       GestureDetector(
                         onTap: _cyclePhoto,
                         child: Container(
-                          width: 96,
-                          height: 96,
+                          width: 112,
+                          height: 112,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.softPink,
+                            color: AppColors.pinkTint,
                             border: Border.all(
-                              color: AppColors.primary,
-                              width: 2.5,
+                              color: AppColors.primarySoft,
+                              width: 6,
                             ),
                           ),
                           child: ClipOval(
                             child: Image.asset(
                               _samplePhotos[_photoIndex],
-                              width: 96,
-                              height: 96,
+                              width: 100,
+                              height: 100,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
                                   const Icon(
@@ -137,8 +130,6 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // ── Name field ────────────────────────────────────────────
                 Text(
                   context.tr('care_name_label'),
                   style: AppTextStyles.subheading,
@@ -147,10 +138,26 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
                 TextFormField(
                   controller: _nameController,
                   textInputAction: TextInputAction.done,
-                  style: AppTextStyles.body,
+                  style: AppTextStyles.inputText,
                   decoration: InputDecoration(
                     hintText: context.tr('care_name_hint'),
                     prefixIcon: const Icon(Icons.person_outline_rounded),
+                    constraints: const BoxConstraints(minHeight: 56),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide:
+                          const BorderSide(color: AppColors.line, width: 2),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide:
+                          const BorderSide(color: AppColors.line, width: 2),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide:
+                          const BorderSide(color: AppColors.primary, width: 2),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -160,8 +167,6 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
                   },
                 ),
                 const SizedBox(height: 24),
-
-                // ── Relationship chips ────────────────────────────────────
                 Text(
                   context.tr('care_relationship'),
                   style: AppTextStyles.subheading,
@@ -173,10 +178,7 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
                     setState(() => _selectedRelationship = rel);
                   },
                 ),
-
                 const SizedBox(height: 36),
-
-                // ── Continue button ───────────────────────────────────────
                 PrimaryButton(
                   label: context.tr('lang_continue'),
                   icon: Icons.check_rounded,
@@ -191,9 +193,6 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
   }
 }
 
-// ── Helper widgets ────────────────────────────────────────────────────────────
-
-/// Simple 2-step horizontal progress indicator.
 class _TwoStepProgressBar extends StatelessWidget {
   final int currentStep;
 
@@ -205,20 +204,20 @@ class _TwoStepProgressBar extends StatelessWidget {
       children: [
         Expanded(
           child: Container(
-            height: 8,
+            height: 5,
             decoration: BoxDecoration(
-              color: AppColors.tealStart,
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Container(
-            height: 8,
+            height: 5,
             decoration: BoxDecoration(
-              color: currentStep >= 2 ? AppColors.tealStart : AppColors.divider,
-              borderRadius: BorderRadius.circular(8),
+              color: currentStep >= 2 ? AppColors.primary : AppColors.line,
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
         ),
@@ -227,7 +226,6 @@ class _TwoStepProgressBar extends StatelessWidget {
   }
 }
 
-/// Selectable chips for Mother, Father, Child, and Other.
 class _RelationshipSelector extends StatelessWidget {
   final Relationship selected;
   final ValueChanged<Relationship> onChanged;
@@ -254,26 +252,27 @@ class _RelationshipSelector extends StatelessWidget {
         final label = item.$2;
         final isSelected = selected == rel;
 
-        return ChoiceChip(
-          label: Text(
-            label,
-            style: AppTextStyles.subheading.copyWith(
-              color: isSelected ? Colors.white : AppColors.textDark,
+        return InkWell(
+          onTap: () => onChanged(rel),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.primarySoft : AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected ? AppColors.primary : AppColors.line,
+                width: 1.5,
+              ),
+            ),
+            child: Text(
+              label,
+              style: AppTextStyles.subheading.copyWith(
+                color: isSelected ? AppColors.primaryDark : AppColors.ink,
+              ),
             ),
           ),
-          selected: isSelected,
-          selectedColor: AppColors.tealStart,
-          backgroundColor: Colors.white,
-          side: BorderSide(
-            color: isSelected ? AppColors.tealStart : AppColors.divider,
-            width: 1.5,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          showCheckmark: false,
-          onSelected: (_) => onChanged(rel),
         );
       }).toList(),
     );

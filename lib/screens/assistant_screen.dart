@@ -1,15 +1,12 @@
 // lib/screens/assistant_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 13: Dawini Assistant
-// Fixed-question safety information chat with "Source: WHO" badge and
-// non-medical-advice disclaimer. No AI, no network, no free text input.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 
-/// A single message in the fixed-question assistant chat.
 class _ChatEntry {
   final bool isUser;
   final String text;
@@ -75,21 +72,20 @@ class _AssistantScreenState extends State<AssistantScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         titleSpacing: 0,
         title: Row(
           children: [
+            // Avatar 44px radius 15 with assistantAvatarGradient
             Container(
-              width: 38,
-              height: 38,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                gradient: AppColors.tealGradient,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white30),
+                gradient: AppColors.assistantAvatarGradient,
+                borderRadius: BorderRadius.circular(15),
               ),
               child: const Icon(Icons.favorite_rounded,
-                  color: Colors.white, size: 20),
+                  color: AppColors.surface, size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -98,17 +94,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 children: [
                   Text(
                     context.tr('assistant_app_title'),
-                    style: AppTextStyles.subheading.copyWith(
-                      color: Colors.white,
-                    ),
+                    style: AppTextStyles.heading,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     context.tr('assistant_subtitle'),
-                    style: AppTextStyles.caption.copyWith(
-                      color: Colors.white70,
-                      fontSize: 11,
-                    ),
+                    style: AppTextStyles.caption,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -117,83 +108,85 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ],
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ── Chat history ─────────────────────────────────────────────
-            Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.all(16),
-                itemCount: messages.length,
-                itemBuilder: (context, i) => _ChatBubble(entry: messages[i]),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.chatBackgroundGradient,
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.all(16),
+                  itemCount: messages.length,
+                  itemBuilder: (context, i) => _ChatBubble(entry: messages[i]),
+                ),
               ),
-            ),
-
-            // ── Fixed question picker ────────────────────────────────────
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 10,
-                    offset: Offset(0, -3),
-                  ),
-                ],
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 220),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        context.tr('assistant_choose_q'),
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.tealStart,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border:
+                      Border(top: BorderSide(color: AppColors.line, width: 1)),
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 240),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          context.tr('assistant_choose_q'),
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _questions.map((qa) {
-                          return ActionChip(
-                            label: Text(
+                        const SizedBox(height: 10),
+                        for (final qa in _questions) ...[
+                          OutlinedButton(
+                            onPressed: () => _askQuestion(qa),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.surface,
+                              foregroundColor: AppColors.ink,
+                              side: const BorderSide(
+                                  color: AppColors.line, width: 1.5),
+                              minimumSize: const Size.fromHeight(54),
+                              alignment: AlignmentDirectional.centerStart,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                            ).copyWith(
+                              overlayColor: WidgetStateProperty.all(
+                                  AppColors.primarySoft),
+                            ),
+                            child: Text(
                               context.tr(qa.qKey),
                               style: AppTextStyles.body.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w600,
+                                color: AppColors.primaryDark,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            backgroundColor: AppColors.background,
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            onPressed: () => _askQuestion(qa),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-// ── Helper widget ─────────────────────────────────────────────────────────────
 
 class _ChatBubble extends StatelessWidget {
   final _ChatEntry entry;
@@ -215,15 +208,29 @@ class _ChatBubble extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.82,
         ),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.primary : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(12),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          color: isUser ? AppColors.primary : AppColors.surface,
+          borderRadius: isUser
+              ? const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(15),
+                  topEnd: Radius.circular(5),
+                  bottomStart: Radius.circular(15),
+                  bottomEnd: Radius.circular(15),
+                )
+              : const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(5),
+                  topEnd: Radius.circular(15),
+                  bottomStart: Radius.circular(15),
+                  bottomEnd: Radius.circular(15),
+                ),
+          boxShadow: isUser
+              ? null
+              : const [
+                  BoxShadow(
+                    color: AppColors.shadowSoft,
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,39 +238,41 @@ class _ChatBubble extends StatelessWidget {
             Text(
               entry.text,
               style: AppTextStyles.body.copyWith(
-                color: isUser ? Colors.white : AppColors.textDark,
+                color: isUser ? AppColors.surface : AppColors.ink,
+                fontWeight: isUser ? FontWeight.w700 : FontWeight.w400,
               ),
             ),
             if (entry.showSourceAndDisclaimer) ...[
               const SizedBox(height: 10),
-              // Green Source: WHO badge
+              // Source: WHO chip = greenSoft, green text, pill, 11px w900
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.taken.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.greenSoft,
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   context.tr('assistant_source'),
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.taken,
-                    fontWeight: FontWeight.w700,
+                    color: AppColors.green,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              // Pink disclaimer
+              // Disclaimer = pinkSoft, textOnPinkDark, radius 12
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.softPink,
+                  color: AppColors.pinkSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   context.tr('assistant_disclaimer_short'),
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.missed,
+                    color: AppColors.textOnPinkDark,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

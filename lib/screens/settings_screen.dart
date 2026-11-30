@@ -1,8 +1,6 @@
 // lib/screens/settings_screen.dart
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen 14: Settings
-// Allows switching language (EN/AR) and text size (Standard/Large/Extra Large)
-// with a live preview, plus offline privacy and medical disclaimer cards.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -32,7 +30,6 @@ class SettingsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Language section ────────────────────────────────────────
               SectionCard(
                 title: context.tr('settings_language'),
                 child: Row(
@@ -61,19 +58,18 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // ── Text size section ───────────────────────────────────────
               SectionCard(
                 title: context.tr('settings_text_size'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Live preview box
+                    // Text preview box with textPreviewGradient, radius 14
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.divider),
+                        gradient: AppColors.textPreviewGradient,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.line),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,15 +82,13 @@ class SettingsScreen extends StatelessWidget {
                           Text(
                             context.tr('settings_preview_text'),
                             style: AppTextStyles.heading.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.primaryDark,
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 14),
-
-                    // Three size options
                     _TextSizeTile(
                       label: 'A  ${context.tr('settings_text_standard')}',
                       isSelected: state.textSize == TextSizeOption.standard,
@@ -123,33 +117,35 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // ── Privacy card (green) ────────────────────────────────────
+              // Privacy card = greenSoft with textOnGreen (#175F43), radius 14
               _NoticeCard(
                 icon: Icons.lock_outline_rounded,
-                iconColor: AppColors.taken,
-                backgroundColor: AppColors.taken.withAlpha(22),
-                borderColor: AppColors.taken.withAlpha(80),
+                iconColor: AppColors.textOnGreen,
+                textColor: AppColors.textOnGreen,
+                backgroundColor: AppColors.greenSoft,
                 title: context.tr('settings_privacy_title'),
                 body: context.tr('settings_privacy_body'),
               ),
               const SizedBox(height: 16),
 
-              // ── Important card (pink) ───────────────────────────────────
+              // Important card = pinkSoft with textOnPinkDeep, radius 14
               _NoticeCard(
                 icon: Icons.info_outline_rounded,
-                iconColor: AppColors.missed,
-                backgroundColor: AppColors.softPink,
-                borderColor: AppColors.missed.withAlpha(70),
+                iconColor: AppColors.textOnPinkDeep,
+                textColor: AppColors.textOnPinkDeep,
+                backgroundColor: AppColors.pinkSoft,
                 title: context.tr('settings_important_title'),
                 body: context.tr('settings_important_body'),
               ),
               const SizedBox(height: 24),
 
-              // ── Footer ──────────────────────────────────────────────────
               Center(
                 child: Text(
                   context.tr('settings_footer'),
-                  style: AppTextStyles.caption,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -160,8 +156,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 }
-
-// ── Helper widgets ────────────────────────────────────────────────────────────
 
 class _LanguageButton extends StatelessWidget {
   final String label;
@@ -178,15 +172,16 @@ class _LanguageButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(13),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withAlpha(20) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isSelected ? AppColors.primarySoft : AppColors.surface,
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.divider,
-            width: isSelected ? 2 : 1.5,
+            color: isSelected ? AppColors.primary : AppColors.line,
+            width: isSelected ? 2 : 1,
           ),
         ),
         child: Row(
@@ -194,7 +189,7 @@ class _LanguageButton extends StatelessWidget {
           children: [
             if (isSelected) ...[
               const Icon(Icons.check_rounded,
-                  color: AppColors.primary, size: 20),
+                  color: AppColors.primaryDark, size: 20),
               const SizedBox(width: 6),
             ],
             Flexible(
@@ -202,7 +197,7 @@ class _LanguageButton extends StatelessWidget {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.subheading.copyWith(
-                  color: isSelected ? AppColors.primary : AppColors.textDark,
+                  color: isSelected ? AppColors.primaryDark : AppColors.ink,
                 ),
               ),
             ),
@@ -228,15 +223,16 @@ class _TextSizeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(11),
       child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.tealStart.withAlpha(18) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isSelected ? AppColors.primarySoft : AppColors.surface,
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(
-            color: isSelected ? AppColors.tealStart : AppColors.divider,
-            width: isSelected ? 2 : 1.5,
+            color: isSelected ? AppColors.primary : AppColors.line,
+            width: isSelected ? 2 : 1,
           ),
         ),
         child: Row(
@@ -245,7 +241,7 @@ class _TextSizeTile extends StatelessWidget {
               child: Text(
                 label,
                 style: AppTextStyles.subheading.copyWith(
-                  color: isSelected ? AppColors.tealStart : AppColors.textDark,
+                  color: isSelected ? AppColors.primaryDark : AppColors.ink,
                 ),
               ),
             ),
@@ -253,7 +249,7 @@ class _TextSizeTile extends StatelessWidget {
               isSelected
                   ? Icons.check_circle_rounded
                   : Icons.radio_button_unchecked_rounded,
-              color: isSelected ? AppColors.tealStart : AppColors.textSecondary,
+              color: isSelected ? AppColors.primary : AppColors.muted,
               size: 24,
             ),
           ],
@@ -266,16 +262,16 @@ class _TextSizeTile extends StatelessWidget {
 class _NoticeCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
+  final Color textColor;
   final Color backgroundColor;
-  final Color borderColor;
   final String title;
   final String body;
 
   const _NoticeCard({
     required this.icon,
     required this.iconColor,
+    required this.textColor,
     required this.backgroundColor,
-    required this.borderColor,
     required this.title,
     required this.body,
   });
@@ -286,8 +282,7 @@ class _NoticeCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,10 +295,13 @@ class _NoticeCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.subheading.copyWith(color: iconColor),
+                  style: AppTextStyles.subheading.copyWith(color: textColor),
                 ),
                 const SizedBox(height: 4),
-                Text(body, style: AppTextStyles.body),
+                Text(
+                  body,
+                  style: AppTextStyles.body.copyWith(color: textColor),
+                ),
               ],
             ),
           ),
