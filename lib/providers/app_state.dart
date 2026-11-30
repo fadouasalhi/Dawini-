@@ -96,6 +96,10 @@ class AppState extends ChangeNotifier {
     return _doseLogs.where((l) => ids.contains(l.medicineId)).toList();
   }
 
+  /// Check-ins that belong to the currently active profile.
+  List<CheckIn> get activeCheckIns =>
+      _checkIns.where((c) => c.profileId == _activeProfile.id).toList();
+
   // ── Profile management ─────────────────────────────────────────────────────
 
   /// Switch the active profile to [profile].
@@ -226,9 +230,10 @@ class AppState extends ChangeNotifier {
   ///
   /// Replaces any existing check-in for the same date.
   void addCheckIn(CheckIn checkIn) {
-    // Remove old entry for the same date if present
+    // Remove old entry for the same profile & date if present
     _checkIns.removeWhere(
       (c) =>
+          c.profileId == checkIn.profileId &&
           c.date.year == checkIn.date.year &&
           c.date.month == checkIn.date.month &&
           c.date.day == checkIn.date.day,
@@ -342,5 +347,54 @@ class AppState extends ChangeNotifier {
             l.status == DoseStatus.taken || l.status == DoseStatus.late)
         .length;
     return good / relevant.length * 100;
+  }
+
+  /// Taken vs total non-pending doses for the active profile in the last [days].
+  ({int taken, int total}) doseStatsForPeriod(int days) {
+    final cutoff = DateTime.now().subtract(Duration(days: days));
+    final relevant = activeDoseLogs
+        .where((l) => l.date.isAfter(cutoff) && l.status != DoseStatus.pending)
+        .toList();
+    final taken = relevant
+        .where(
+            (l) => l.status == DoseStatus.taken || l.status == DoseStatus.late)
+        .length;
+    return (taken: taken, total: relevant.length);
+  }
+
+  /// Daily summary status (oldest -> today) for the active profile over [days].
+  /// Returns null status for days with no non-pending doses.
+  List<({DateTime date, DoseStatus? status})> dailyStatusForPeriod(int days) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final result = <({DateTime date, DoseStatus? status})>[];
+
+    for (int offset = days - 1; offset >= 0; offset--) {
+      final day = today.subtract(Duration(days: offset));
+      final logs = activeDoseLogs.where((l) =>
+          l.date.year == day.year &&
+          l.date.month == day.month &&
+          l.date.day == day.day &&
+          l.status != DoseStatus.pending);
+      DoseStatus? dayStatus;
+      if (logs.any((l) => l.status == DoseStatus.missed)) {
+        dayStatus = DoseStatus.missed;
+      } else if (logs.any((l) => l.status == DoseStatus.late)) {
+        dayStatus = DoseStatus.late;
+      } else if (logs.any((l) => l.status == DoseStatus.taken)) {
+        dayStatus = DoseStatus.taken;
+      }
+      result.add((date: day, status: dayStatus));
+    }
+    return result;
+  }
+
+  /// Active profile's check-ins within the last [days], sorted oldest -> newest.
+  List<CheckIn> checkInsForPeriod(int days) {
+    final cutoff = DateTime.now().subtract(Duration(days: days));
+    final list =
+        activeCheckIns.where((c) => c.date.isAfter(cutoff)).toList();
+    list.sort((a, b) => a.date.compareTo(b.date));
+    return list;
   }
 }

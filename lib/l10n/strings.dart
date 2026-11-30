@@ -255,6 +255,48 @@ const Map<String, Map<String, String>> _strings = {
   'notif_header_for':    {'en': 'Medicine reminder - For {name}', 'ar': 'تذكير بالدواء - لـ {name}'},
   'notif_take_tablet':   {'en': 'Take {count} tablet now', 'ar': 'تناول {count} حبة الآن'},
   'notif_mock_date':     {'en': 'Tuesday, 14 May', 'ar': 'الثلاثاء، 14 مايو'},
+
+  // ── Phase 4: Daily check-in (screen 10) ────────────────────────────────────
+  'checkin_today_label': {'en': 'TODAY - {date}', 'ar': 'اليوم - {date}'},
+  'checkin_mood_very_bad': {'en': 'Very bad', 'ar': 'سيئ جداً'},
+  'checkin_mood_bad':    {'en': 'Bad', 'ar': 'سيئ'},
+  'checkin_mood_okay':   {'en': 'Okay', 'ar': 'لا بأس'},
+  'checkin_mood_good':   {'en': 'Good', 'ar': 'جيد'},
+  'checkin_mood_great':  {'en': 'Great', 'ar': 'ممتاز'},
+  'checkin_sym_tired':   {'en': 'Tired', 'ar': 'تعب'},
+  'checkin_sym_dizzy':   {'en': 'Dizzy', 'ar': 'دوخة'},
+  'checkin_sym_pain':    {'en': 'Pain', 'ar': 'ألم'},
+  'checkin_sym_nausea':  {'en': 'Nausea', 'ar': 'غثيان'},
+  'checkin_sym_other':   {'en': '+ Other', 'ar': '+ أخرى'},
+  'checkin_other_dialog_title': {'en': 'Add symptom', 'ar': 'إضافة عرض'},
+  'checkin_other_hint':  {'en': 'Type a symptom', 'ar': 'اكتب العرض'},
+  'checkin_measurement': {'en': 'Measurement', 'ar': 'القياس'},
+  'checkin_glucose_helper': {'en': 'Enter the number shown on your meter.', 'ar': 'أدخل الرقم الظاهر على جهاز القياس.'},
+  'checkin_glucose_err': {'en': 'Enter a number between 20 and 600', 'ar': 'أدخل رقماً بين 20 و 600'},
+  'checkin_notes_hint':  {'en': 'Anything you want to remember?', 'ar': 'هل هناك شيء تريد تذكّره؟'},
+
+  // ── Phase 4: History (screen 11) ───────────────────────────────────────────
+  'history_records_for': {'en': "{name}'s RECORDS", 'ar': 'سجلات {name}'},
+  'history_7_days':      {'en': '7 days', 'ar': '7 أيام'},
+  'history_30_days':     {'en': '30 days', 'ar': '30 يوماً'},
+  'history_3_months':    {'en': '3 months', 'ar': '3 أشهر'},
+  'history_doses_taken_summary': {'en': '{taken} of {total} doses taken', 'ar': 'تم تناول {taken} من {total} جرعة'},
+  'history_calendar_title': {'en': 'Medicine calendar', 'ar': 'تقويم الأدوية'},
+  'history_no_dose':     {'en': 'No dose', 'ar': 'لا جرعة'},
+  'history_glucose_title': {'en': 'Blood glucose', 'ar': 'سكر الدم'},
+  'history_glucose_unit': {'en': 'mg/dL', 'ar': 'ملغ/ديسيليتر'},
+  'history_glucose_empty': {'en': 'No blood glucose readings in this period.', 'ar': 'لا توجد قراءات لسكر الدم في هذه الفترة.'},
+
+  // ── Phase 4: Export record (screen 12) ─────────────────────────────────────
+  'export_question':     {'en': 'Create a PDF record?', 'ar': 'إنشاء سجل PDF؟'},
+  'export_subtitle':     {'en': 'Check what will be included before you export.', 'ar': 'تحقق مما سيتم تضمينه قبل التصدير.'},
+  'export_profile_label':{'en': 'Profile', 'ar': 'الملف'},
+  'export_data_label':   {'en': 'Data included', 'ar': 'البيانات المشمولة'},
+  'export_data_value':   {'en': 'Doses, check-ins and measurements', 'ar': 'الجرعات، تسجيلات الحال والقياسات'},
+  'export_privacy_note': {'en': 'The PDF contains private health information.', 'ar': 'يحتوي ملف PDF على معلومات صحية خاصة.'},
+  'export_create_btn':   {'en': 'Create PDF', 'ar': 'إنشاء PDF'},
+  'export_success_title':{'en': 'PDF record created', 'ar': 'تم إنشاء سجل PDF'},
+  'export_success_body': {'en': 'Your health record is ready to share.', 'ar': 'سجلك الصحي جاهز للمشاركة.'},
 };
 
 // ── Lookup helper ──────────────────────────────────────────────────────────────
