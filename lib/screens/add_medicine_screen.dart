@@ -219,7 +219,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = context.watch<AppState>().locale.languageCode;
+    final locale = context.langCode;
     final dateText = DateFormat.yMMMd(locale).format(_expiryDate);
 
     return Scaffold(

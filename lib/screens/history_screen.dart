@@ -30,7 +30,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final profile = state.activeProfile;
-    final locale = state.locale.languageCode;
+    final locale = context.langCode;
     final stats = state.doseStatsForPeriod(_selectedDays);
     final calendarDays = state.dailyStatusForPeriod(_selectedDays);
     final checkIns = state.checkInsForPeriod(_selectedDays);

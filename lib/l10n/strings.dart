@@ -1,8 +1,8 @@
 // l10n\strings.dart
 
 import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
-import '../providers/app_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/settings/settings_cubit.dart';
 
 const Map<String, Map<String, String>> _strings = {
   'app_name':            {'en': 'Dawini', 'ar': 'دواءِني'},
@@ -360,13 +360,22 @@ String _translate(String key, String locale, {Map<String, String>? args}) {
 }
 
 extension AppLocalizations on BuildContext {
+  // The locale comes from SettingsCubit. We also call Localizations.maybeLocaleOf
+  // so the widget registers on it and rebuilds when MaterialApp switches language
+  // (this is what context.watch<AppState>() used to do for us).
+  String _languageCode() {
+    Localizations.maybeLocaleOf(this);
+    return read<SettingsCubit>().state.locale.languageCode;
+  }
+
+  // Current language code ('en' or 'ar'), used for date formatting.
+  String get langCode => _languageCode();
+
   String tr(String key) {
-    final locale = Provider.of<AppState>(this, listen: false).locale;
-    return _translate(key, locale.languageCode);
+    return _translate(key, _languageCode());
   }
 
   String trArgs(String key, Map<String, String> args) {
-    final locale = Provider.of<AppState>(this, listen: false).locale;
-    return _translate(key, locale.languageCode, args: args);
+    return _translate(key, _languageCode(), args: args);
   }
 }

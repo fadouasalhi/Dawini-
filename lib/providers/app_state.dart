@@ -11,33 +11,7 @@ import '../models/chat_message.dart';
 import '../models/consultation.dart';
 import '../data/dummy_data.dart';
 
-enum TextSizeOption { standard, large, extraLarge }
-
 enum AppUserRole { patient, doctor }
-
-extension TextSizeValue on TextSizeOption {
-  double get scaleFactor {
-    switch (this) {
-      case TextSizeOption.standard:
-        return 1.0;
-      case TextSizeOption.large:
-        return 1.2;
-      case TextSizeOption.extraLarge:
-        return 1.4;
-    }
-  }
-
-  String get label {
-    switch (this) {
-      case TextSizeOption.standard:
-        return 'Standard';
-      case TextSizeOption.large:
-        return 'Large';
-      case TextSizeOption.extraLarge:
-        return 'Extra Large';
-    }
-  }
-}
 
 class AppState extends ChangeNotifier {
 
@@ -56,17 +30,11 @@ class AppState extends ChangeNotifier {
 
   Profile _activeProfile = seedProfiles[1]; // Mama
 
-  Locale _locale = const Locale('en');
-
-  TextSizeOption _textSize = TextSizeOption.standard;
-
   List<Profile>  get profiles   => List.unmodifiable(_profiles);
   List<Medicine> get medicines  => List.unmodifiable(_medicines);
   List<DoseLog>  get doseLogs   => List.unmodifiable(_doseLogs);
   List<CheckIn>  get checkIns   => List.unmodifiable(_checkIns);
   Profile        get activeProfile => _activeProfile;
-  Locale         get locale     => _locale;
-  TextSizeOption get textSize   => _textSize;
   AppUserRole    get role       => _role;
   Doctor?        get currentDoctor => _currentDoctor;
   List<Doctor>   get doctors    => List.unmodifiable(_doctors);
@@ -211,16 +179,6 @@ class AppState extends ChangeNotifier {
     );
     _checkIns.add(checkIn);
     _checkIns.sort((a, b) => b.date.compareTo(a.date));
-    notifyListeners();
-  }
-
-  void setLocale(Locale locale) {
-    _locale = locale;
-    notifyListeners();
-  }
-
-  void setTextSize(TextSizeOption size) {
-    _textSize = size;
     notifyListeners();
   }
 
