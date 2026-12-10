@@ -63,6 +63,7 @@ class MedicineDetailsScreen extends StatelessWidget {
                 children: [
                   MedicineImage(
                     photoBytes: med.photoBytes,
+                    photoPath: med.photoPath,
                     photoAsset: med.photoAsset ?? 'assets/images/pills.jpg',
                     height: 190,
                     width: double.infinity,
