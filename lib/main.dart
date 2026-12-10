@@ -2,14 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
 import 'cubits/auth/auth_cubit.dart';
 import 'cubits/checkin/checkin_cubit.dart';
 import 'cubits/doctors/doctors_cubit.dart';
 import 'cubits/medicines/medicines_cubit.dart';
 import 'cubits/profiles/profiles_cubit.dart';
 import 'cubits/settings/settings_cubit.dart';
-import 'providers/app_state.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/checkin_repository.dart';
 import 'repositories/doctor_repository.dart';
@@ -49,9 +47,6 @@ Future<Widget> createApp() async {
       BlocProvider.value(value: doctorsCubit),
       BlocProvider.value(value: authCubit),
     ],
-    child: ChangeNotifierProvider(
-      create: (_) => AppState(profilesCubit.state.activeProfile),
-      child: const DawiniApp(),
-    ),
+    child: const DawiniApp(),
   );
 }

@@ -2,23 +2,6 @@
 
 enum Relationship { me, mother, father, child, other }
 
-extension RelationshipLabel on Relationship {
-  String get label {
-    switch (this) {
-      case Relationship.me:
-        return 'Me';
-      case Relationship.mother:
-        return 'Mother';
-      case Relationship.father:
-        return 'Father';
-      case Relationship.child:
-        return 'Child';
-      case Relationship.other:
-        return 'Other';
-    }
-  }
-}
-
 class Profile {
   final String id;
   final String name;
