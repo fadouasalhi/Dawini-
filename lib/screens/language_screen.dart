@@ -1,9 +1,9 @@
 // screens\language_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import 'welcome_screen.dart';
@@ -13,7 +13,7 @@ class LanguageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final currentLang = state.locale.languageCode;
 
     return Scaffold(
@@ -90,14 +90,14 @@ class LanguageScreen extends StatelessWidget {
                   label: context.tr('lang_card_en'),
                   isSelected: currentLang == 'en',
                   onTap: () =>
-                      context.read<AppState>().setLocale(const Locale('en')),
+                      context.read<AppCubit>().setLocale(const Locale('en')),
                 ),
                 const SizedBox(height: 14),
                 _LanguageOptionCard(
                   label: context.tr('lang_card_ar'),
                   isSelected: currentLang == 'ar',
                   onTap: () =>
-                      context.read<AppState>().setLocale(const Locale('ar')),
+                      context.read<AppCubit>().setLocale(const Locale('ar')),
                 ),
                 const SizedBox(height: 32),
                 PrimaryButton(

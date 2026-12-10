@@ -1,7 +1,8 @@
 // screens\profiles_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/profile.dart';
 import '../providers/app_state.dart';
@@ -17,7 +18,7 @@ class ProfilesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final active = state.activeProfile;
     final currentLang = state.locale.languageCode == 'ar'
         ? context.tr('lang_card_ar')
@@ -62,7 +63,7 @@ class ProfilesScreen extends StatelessWidget {
                   isActive: profile.id == active.id,
                   relationshipText:
                       _relationshipText(context, profile.relationship),
-                  onTap: () => context.read<AppState>().switchProfile(profile),
+                  onTap: () => context.read<AppCubit>().switchProfile(profile),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -160,9 +161,7 @@ class ProfilesScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _ConsentCard(
                   profile: active,
-                  onTap: () => context
-                      .read<AppState>()
-                      .setConsent(active.id, !active.hasConsent),
+                  onTap: () => context.read<AppCubit>().setConsent(active.id, !active.hasConsent),
                 ),
               ],
 

@@ -39,26 +39,119 @@ extension TextSizeValue on TextSizeOption {
   }
 }
 
-class AppState extends ChangeNotifier {
+class AppState {
+  AppState()
+      : _profiles = List.from(seedProfiles),
+        _medicines = List.from(seedMedicines),
+        _doseLogs = List.from(seedDoseLogs),
+        _checkIns = List.from(seedCheckIns),
+        _doctors = List.from(seedDoctors),
+        _consultations = List.from(seedConsultations),
+        _activeProfile = seedProfiles[1];
 
-  final List<Profile> _profiles = List.from(seedProfiles);
+  AppState._copy(AppState source)
+      : _profiles = source._profiles,
+        _medicines = source._medicines,
+        _doseLogs = source._doseLogs,
+        _checkIns = source._checkIns,
+        _doctors = source._doctors,
+        _consultations = source._consultations,
+        _role = source._role,
+        _currentDoctor = source._currentDoctor,
+        _activeProfile = source._activeProfile,
+        _locale = source._locale,
+        _textSize = source._textSize,
+        _isInitializing = source._isInitializing,
+        _startupError = source._startupError,
+        _storageError = source._storageError,
+        _onChange = source._onChange;
 
-  final List<Medicine> _medicines = List.from(seedMedicines);
-
-  final List<DoseLog> _doseLogs = List.from(seedDoseLogs);
-
-  final List<CheckIn> _checkIns = List.from(seedCheckIns);
-
-  final List<Doctor> _doctors = List.from(seedDoctors);
-  final List<Consultation> _consultations = List.from(seedConsultations);
+  final List<Profile> _profiles;
+  final List<Medicine> _medicines;
+  final List<DoseLog> _doseLogs;
+  final List<CheckIn> _checkIns;
+  final List<Doctor> _doctors;
+  final List<Consultation> _consultations;
   AppUserRole _role = AppUserRole.patient;
   Doctor? _currentDoctor;
-
-  Profile _activeProfile = seedProfiles[1]; // Mama
-
+  Profile _activeProfile;
   Locale _locale = const Locale('en');
-
   TextSizeOption _textSize = TextSizeOption.standard;
+  bool _isInitializing = true;
+  String? _startupError;
+  String? _storageError;
+  void Function()? _onChange;
+
+  AppState copyForCubit({
+    String? storageError,
+    bool clearStorageError = false,
+  }) {
+    final copy = AppState._copy(this);
+    if (clearStorageError) {
+      copy._storageError = null;
+    } else if (storageError != null) {
+      copy._storageError = storageError;
+    }
+    return copy;
+  }
+
+  void setChangeCallback(void Function() callback) {
+    _onChange = callback;
+  }
+
+  void _emitChange() => _onChange?.call();
+
+  bool get isInitializing => _isInitializing;
+  String? get startupError => _startupError;
+  String? get storageError => _storageError;
+
+  void hydrate({
+    required List<Profile> profiles,
+    required List<Medicine> medicines,
+    required List<DoseLog> doseLogs,
+    required List<CheckIn> checkIns,
+    required Map<String, String> settings,
+  }) {
+    _profiles
+      ..clear()
+      ..addAll(profiles);
+    _medicines
+      ..clear()
+      ..addAll(medicines);
+    _doseLogs
+      ..clear()
+      ..addAll(doseLogs);
+    _checkIns
+      ..clear()
+      ..addAll(checkIns);
+
+    final activeProfileId = settings['active_profile_id'];
+    _activeProfile = _profiles.firstWhere(
+      (profile) => profile.id == activeProfileId,
+      orElse: () => _profiles.first,
+    );
+    final languageCode = settings['locale'];
+    if (languageCode != null) _locale = Locale(languageCode);
+    _textSize = TextSizeOption.values.firstWhere(
+      (option) => option.name == settings['text_size'],
+      orElse: () => TextSizeOption.standard,
+    );
+    _isInitializing = false;
+    _startupError = null;
+    _emitChange();
+  }
+
+  void failStartup(String message) {
+    _isInitializing = false;
+    _startupError = message;
+    _emitChange();
+  }
+
+  void beginInitialization() {
+    _isInitializing = true;
+    _startupError = null;
+    _emitChange();
+  }
 
   List<Profile>  get profiles   => List.unmodifiable(_profiles);
   List<Medicine> get medicines  => List.unmodifiable(_medicines);
@@ -85,12 +178,12 @@ class AppState extends ChangeNotifier {
 
   void switchProfile(Profile profile) {
     _activeProfile = profile;
-    notifyListeners();
+    _emitChange();
   }
 
   void addProfile(Profile profile) {
     _profiles.add(profile);
-    notifyListeners();
+    _emitChange();
   }
 
   void setConsent(String profileId, bool hasConsent) {
@@ -101,7 +194,7 @@ class AppState extends ChangeNotifier {
       if (_activeProfile.id == profileId) {
         _activeProfile = updated;
       }
-      notifyListeners();
+      _emitChange();
     }
   }
 
@@ -120,21 +213,21 @@ class AppState extends ChangeNotifier {
         ));
       }
     }
-    notifyListeners();
+    _emitChange();
   }
 
   void updateMedicine(Medicine updated) {
     final idx = _medicines.indexWhere((m) => m.id == updated.id);
     if (idx != -1) {
       _medicines[idx] = updated;
-      notifyListeners();
+      _emitChange();
     }
   }
 
   void deleteMedicine(String medicineId) {
     _medicines.removeWhere((m) => m.id == medicineId);
     _doseLogs.removeWhere((l) => l.medicineId == medicineId);
-    notifyListeners();
+    _emitChange();
   }
 
   void markDoseTaken({
@@ -158,7 +251,7 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    notifyListeners();
+    _emitChange();
   }
 
   void skipDose({
@@ -172,7 +265,7 @@ class AppState extends ChangeNotifier {
       date: date,
     );
     log.status = DoseStatus.skipped;
-    notifyListeners();
+    _emitChange();
   }
 
   DoseLog _findOrCreateLog({
@@ -211,17 +304,17 @@ class AppState extends ChangeNotifier {
     );
     _checkIns.add(checkIn);
     _checkIns.sort((a, b) => b.date.compareTo(a.date));
-    notifyListeners();
+    _emitChange();
   }
 
   void setLocale(Locale locale) {
     _locale = locale;
-    notifyListeners();
+    _emitChange();
   }
 
   void setTextSize(TextSizeOption size) {
     _textSize = size;
-    notifyListeners();
+    _emitChange();
   }
 
   List<DoseLog> get todayPendingLogs {
@@ -363,14 +456,14 @@ class AppState extends ChangeNotifier {
 
     _currentDoctor = doc;
     _role = AppUserRole.doctor;
-    notifyListeners();
+    _emitChange();
     return null;
   }
 
   void logoutDoctor() {
     _currentDoctor = null;
     _role = AppUserRole.patient;
-    notifyListeners();
+    _emitChange();
   }
 
   void updateDoctorProfile({
@@ -392,7 +485,7 @@ class AppState extends ChangeNotifier {
     final idx = _doctors.indexWhere((d) => d.id == doc.id);
     if (idx != -1) _doctors[idx] = updated;
     _currentDoctor = updated;
-    notifyListeners();
+    _emitChange();
   }
 
   Consultation startConsultation(String doctorId) {
@@ -416,7 +509,7 @@ class AppState extends ChangeNotifier {
       ],
     );
     _consultations.insert(0, consultation);
-    notifyListeners();
+    _emitChange();
     return consultation;
   }
 
@@ -439,7 +532,7 @@ class AppState extends ChangeNotifier {
     _consultations[idx] = current.copyWith(
       messages: [...current.messages, newMsg],
     );
-    notifyListeners();
+    _emitChange();
 
     if (senderRole == SenderRole.patient) {
       Timer(const Duration(seconds: 2), () {
@@ -456,7 +549,7 @@ class AppState extends ChangeNotifier {
           timestamp: DateTime.now(),
         );
         _consultations[i] = c.copyWith(messages: [...c.messages, reply]);
-        notifyListeners();
+        _emitChange();
       });
     }
   }
@@ -466,7 +559,7 @@ class AppState extends ChangeNotifier {
     if (idx == -1) return;
     _consultations[idx] =
         _consultations[idx].copyWith(status: ConsultationStatus.closed);
-    notifyListeners();
+    _emitChange();
   }
 
   List<Consultation> consultationsForDoctor(String doctorId) =>

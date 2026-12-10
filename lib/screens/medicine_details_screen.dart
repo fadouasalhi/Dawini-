@@ -2,10 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/medicine_image.dart';
@@ -20,7 +20,7 @@ class MedicineDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final med =
         state.medicines.where((m) => m.id == medicine.id).firstOrNull ??
             medicine;
@@ -247,7 +247,7 @@ class MedicineDetailsScreen extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      context.read<AppState>().deleteMedicine(med.id);
+      context.read<AppCubit>().deleteMedicine(med.id);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.tr('med_deleted'))),
       );

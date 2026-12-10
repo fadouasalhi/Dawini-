@@ -1,11 +1,11 @@
 // screens\notification_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/medicine_image.dart';
 
@@ -21,7 +21,7 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final profileName = state.activeProfile.name;
     final scheduledTime = doseLog?.scheduledTime ??
         medicine.times.firstOrNull ??
@@ -200,7 +200,7 @@ class NotificationScreen extends StatelessWidget {
                               Expanded(
                                 child: ElevatedButton(
                                   onPressed: () {
-                                    context.read<AppState>().markDoseTaken(
+                                    context.read<AppCubit>().markDoseTaken(
                                           medicineId: medicine.id,
                                           scheduledTime: scheduledTime,
                                           date: doseDate,
@@ -228,7 +228,7 @@ class NotificationScreen extends StatelessWidget {
                               Expanded(
                                 child: TextButton(
                                   onPressed: () {
-                                    context.read<AppState>().skipDose(
+                                    context.read<AppCubit>().skipDose(
                                           medicineId: medicine.id,
                                           scheduledTime: scheduledTime,
                                           date: doseDate,

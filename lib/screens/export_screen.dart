@@ -1,9 +1,9 @@
 // screens\export_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/primary_button.dart';
@@ -16,7 +16,7 @@ class ExportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final profile = context.watch<AppState>().activeProfile;
+    final profile = context.watch<AppCubit>().state.activeProfile;
 
     return Scaffold(
       backgroundColor: AppColors.background,

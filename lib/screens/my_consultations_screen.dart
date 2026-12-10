@@ -1,10 +1,10 @@
 // screens\my_consultations_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/consultation.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'consultation_chat_screen.dart';
 
@@ -13,7 +13,7 @@ class MyConsultationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final items = state.consultationsForPatient(state.activeProfile.id);
 
     return Scaffold(

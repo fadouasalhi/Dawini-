@@ -1,11 +1,11 @@
 // screens\doctor_home_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/section_card.dart';
@@ -17,7 +17,7 @@ class DoctorHomeScreen extends StatelessWidget {
   const DoctorHomeScreen({super.key});
 
   void _logout(BuildContext context) {
-    context.read<AppState>().logoutDoctor();
+    context.read<AppCubit>().logoutDoctor();
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LanguageScreen()),
@@ -27,7 +27,7 @@ class DoctorHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final doctor = state.currentDoctor;
     if (doctor == null) {
       return const Scaffold(body: SizedBox.shrink());
@@ -117,9 +117,7 @@ class DoctorHomeScreen extends StatelessWidget {
                     const Divider(height: 20),
                     SwitchListTile(
                       value: doctor.isAvailable,
-                      onChanged: (v) => context
-                          .read<AppState>()
-                          .updateDoctorProfile(isAvailable: v),
+                      onChanged: (v) => context.read<AppCubit>().updateDoctorProfile(isAvailable: v),
                       activeThumbColor: AppColors.green,
                       contentPadding: EdgeInsets.zero,
                       title: Text(

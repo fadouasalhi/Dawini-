@@ -1,9 +1,9 @@
 // screens\nav_shell.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'assistant_screen.dart';
 import 'checkin_screen.dart';
@@ -37,7 +37,7 @@ class _NavShellState extends State<NavShell> {
 
   @override
   Widget build(BuildContext context) {
-    context.watch<AppState>();
+    context.watch<AppCubit>().state;
 
     final screens = [
       HomeScreen(onProfileTap: () => _onTap(4)),

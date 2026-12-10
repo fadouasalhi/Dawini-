@@ -1,9 +1,9 @@
 // screens\doctor_account_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
@@ -26,7 +26,7 @@ class _DoctorAccountScreenState extends State<DoctorAccountScreen> {
   @override
   void initState() {
     super.initState();
-    final doc = context.read<AppState>().currentDoctor;
+    final doc = context.read<AppCubit>().state.currentDoctor;
     _specialtyCtrl = TextEditingController(text: doc?.specialty ?? '');
     _bioCtrl = TextEditingController(text: doc?.bio ?? '');
     _priceCtrl = TextEditingController(
@@ -53,7 +53,7 @@ class _DoctorAccountScreenState extends State<DoctorAccountScreen> {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    context.read<AppState>().updateDoctorProfile(
+    context.read<AppCubit>().updateDoctorProfile(
           specialty: _specialtyCtrl.text.trim(),
           bio: _bioCtrl.text.trim(),
           consultationPrice: price,
@@ -67,7 +67,7 @@ class _DoctorAccountScreenState extends State<DoctorAccountScreen> {
   }
 
   void _logout() {
-    context.read<AppState>().logoutDoctor();
+    context.read<AppCubit>().logoutDoctor();
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LanguageScreen()),

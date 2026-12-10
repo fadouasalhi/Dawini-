@@ -1,11 +1,11 @@
 // screens\home_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dose_tile.dart';
 import '../widgets/medicine_image.dart';
@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final profile = state.activeProfile;
     final medicines = state.activeMedicines;
     final todayDoses = state.todayDoses;
@@ -175,12 +175,12 @@ class HomeScreen extends StatelessWidget {
                               scheduledTime: log.scheduledTime,
                               status: log.status,
                               onTake: () =>
-                                  context.read<AppState>().markDoseTaken(
+                                  context.read<AppCubit>().markDoseTaken(
                                         medicineId: med.id,
                                         scheduledTime: log.scheduledTime,
                                         date: log.date,
                                       ),
-                              onSkip: () => context.read<AppState>().skipDose(
+                              onSkip: () => context.read<AppCubit>().skipDose(
                                     medicineId: med.id,
                                     scheduledTime: log.scheduledTime,
                                     date: log.date,
