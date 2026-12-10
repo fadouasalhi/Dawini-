@@ -3,13 +3,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/checkin/checkin_cubit.dart';
+import '../cubits/checkin/checkin_state.dart';
 import '../cubits/medicines/medicines_cubit.dart';
 import '../cubits/medicines/medicines_state.dart';
 import '../cubits/profiles/profiles_cubit.dart';
 import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/profile.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glucose_chart_card.dart';
 import '../widgets/medicine_calendar_card.dart';
@@ -37,18 +38,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
       selector: (profiles) => profiles.activeProfile,
       builder: (context, profile) =>
           BlocBuilder<MedicinesCubit, MedicinesState>(
-        builder: (context, state) => _buildPage(context, profile, state),
+        builder: (context, state) => BlocBuilder<CheckInCubit, CheckInState>(
+          builder: (context, checkInState) =>
+              _buildPage(context, profile, state, checkInState),
+        ),
       ),
     );
   }
 
-  Widget _buildPage(
-      BuildContext context, Profile profile, MedicinesState state) {
+  Widget _buildPage(BuildContext context, Profile profile, MedicinesState state,
+      CheckInState checkInState) {
     final locale = context.langCode;
     final stats = state.doseStatsForPeriod(_selectedDays);
     final calendarDays = state.dailyStatusForPeriod(_selectedDays);
-    final checkIns =
-        context.watch<AppState>().checkInsForPeriod(_selectedDays);
+    final checkIns = checkInState.checkInsForPeriod(_selectedDays);
 
     final now = DateTime.now();
     final start = now.subtract(Duration(days: _selectedDays - 1));
