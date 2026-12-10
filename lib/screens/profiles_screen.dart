@@ -1,7 +1,9 @@
 // screens\profiles_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/settings/settings_cubit.dart';
+import '../cubits/settings/settings_state.dart';
 import '../l10n/strings.dart';
 import '../models/profile.dart';
 import '../providers/app_state.dart';
@@ -19,7 +21,7 @@ class ProfilesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final active = state.activeProfile;
-    final currentLang = state.locale.languageCode == 'ar'
+    final currentLang = context.langCode == 'ar'
         ? context.tr('lang_card_ar')
         : context.tr('lang_card_en');
 
@@ -114,11 +116,15 @@ class ProfilesScreen extends StatelessWidget {
                       onTap: () => _openSettings(context),
                     ),
                     const Divider(height: 1, color: AppColors.line),
-                    InfoTile(
-                      icon: Icons.text_fields_rounded,
-                      label: context.tr('settings_text_size'),
-                      value: _textSizeLabel(context, state.textSize),
-                      onTap: () => _openSettings(context),
+                    BlocSelector<SettingsCubit, SettingsState,
+                        TextSizeOption>(
+                      selector: (settings) => settings.textSize,
+                      builder: (context, textSize) => InfoTile(
+                        icon: Icons.text_fields_rounded,
+                        label: context.tr('settings_text_size'),
+                        value: _textSizeLabel(context, textSize),
+                        onTap: () => _openSettings(context),
+                      ),
                     ),
                     const Divider(height: 1, color: AppColors.line),
                     InfoTile(

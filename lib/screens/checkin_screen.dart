@@ -102,7 +102,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = context.watch<AppState>().locale.languageCode;
+    final locale = context.langCode;
     final dateStr = DateFormat.MMMd(locale).format(DateTime.now());
 
     final symptomKeys = [

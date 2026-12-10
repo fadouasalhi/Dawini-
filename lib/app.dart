@@ -1,9 +1,10 @@
 // Root MaterialApp with theme, English/Arabic localization, and text scaling.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:provider/provider.dart';
-import 'providers/app_state.dart';
+import 'cubits/settings/settings_cubit.dart';
+import 'cubits/settings/settings_state.dart';
 import 'theme/app_theme.dart';
 import 'screens/language_screen.dart';
 
@@ -12,38 +13,41 @@ class DawiniApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    // Rebuild the whole app when the language or text size changes.
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settings) {
+        return MaterialApp(
+          title: 'Dawini',
+          debugShowCheckedModeBanner: false,
 
-    return MaterialApp(
-      title: 'Dawini',
-      debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
 
-      theme: AppTheme.light,
+          locale: settings.locale,
+          supportedLocales: const [
+            Locale('en'), // English – LTR
+            Locale('ar'), // Arabic  – RTL
+          ],
+          // localizationsDelegates provides built-in Material, Widgets (RTL),
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
 
-      locale: state.locale,
-      supportedLocales: const [
-        Locale('en'), // English – LTR
-        Locale('ar'), // Arabic  – RTL
-      ],
-      // localizationsDelegates provides built-in Material, Widgets (RTL),
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-
-      // GlobalWidgetsLocalizations handles RTL/LTR directionality automatically
-      // from `locale`. Here we apply the user's chosen textScaler to all routes.
-      builder: (innerContext, child) {
-        final mq = MediaQuery.of(innerContext);
-        return MediaQuery(
-          data: mq.copyWith(
-            textScaler: TextScaler.linear(state.textSize.scaleFactor),
-          ),
-          child: child ?? const SizedBox.shrink(),
+          // GlobalWidgetsLocalizations handles RTL/LTR directionality automatically
+          // from `locale`. Here we apply the user's chosen textScaler to all routes.
+          builder: (innerContext, child) {
+            final mq = MediaQuery.of(innerContext);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(settings.textSize.scaleFactor),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: const LanguageScreen(),
         );
       },
-      home: const LanguageScreen(),
     );
   }
 }
