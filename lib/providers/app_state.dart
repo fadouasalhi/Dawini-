@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/profile.dart';
-import '../models/check_in.dart';
 import '../models/doctor.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
@@ -13,52 +12,25 @@ enum AppUserRole { patient, doctor }
 
 class AppState extends ChangeNotifier {
 
-  final List<CheckIn> _checkIns = List.from(seedCheckIns);
-
   final List<Doctor> _doctors = List.from(seedDoctors);
   final List<Consultation> _consultations = List.from(seedConsultations);
   AppUserRole _role = AppUserRole.patient;
   Doctor? _currentDoctor;
 
   // Temporary copy of the active profile, kept in sync by a BlocListener in
-  // app.dart until medicines, check-ins and consultations move to Cubits.
+  // app.dart until consultations move to DoctorsCubit.
   Profile _activeProfile;
 
   AppState(this._activeProfile);
 
-  List<CheckIn>  get checkIns   => List.unmodifiable(_checkIns);
   AppUserRole    get role       => _role;
   Doctor?        get currentDoctor => _currentDoctor;
   List<Doctor>   get doctors    => List.unmodifiable(_doctors);
   List<Consultation> get consultations => List.unmodifiable(_consultations);
 
-  List<CheckIn> get activeCheckIns =>
-      _checkIns.where((c) => c.profileId == _activeProfile.id).toList();
-
   void setActiveProfile(Profile profile) {
     _activeProfile = profile;
     notifyListeners();
-  }
-
-  void addCheckIn(CheckIn checkIn) {
-    _checkIns.removeWhere(
-      (c) =>
-          c.profileId == checkIn.profileId &&
-          c.date.year == checkIn.date.year &&
-          c.date.month == checkIn.date.month &&
-          c.date.day == checkIn.date.day,
-    );
-    _checkIns.add(checkIn);
-    _checkIns.sort((a, b) => b.date.compareTo(a.date));
-    notifyListeners();
-  }
-
-  List<CheckIn> checkInsForPeriod(int days) {
-    final cutoff = DateTime.now().subtract(Duration(days: days));
-    final list =
-        activeCheckIns.where((c) => c.date.isAfter(cutoff)).toList();
-    list.sort((a, b) => a.date.compareTo(b.date));
-    return list;
   }
 
   String? loginDoctor(String licenseNumber, String code) {

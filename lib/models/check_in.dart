@@ -22,6 +22,13 @@ class CheckIn {
     return emojis[(mood - 1).clamp(0, 4)];
   }
 
+  // Same profile and same calendar day.
+  static bool sameDay(CheckIn a, CheckIn b) =>
+      a.profileId == b.profileId &&
+      a.date.year == b.date.year &&
+      a.date.month == b.date.month &&
+      a.date.day == b.date.day;
+
   CheckIn copyWith({
     String? profileId,
     DateTime? date,

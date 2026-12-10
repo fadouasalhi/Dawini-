@@ -17,7 +17,7 @@ class DawiniApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // When the user picks another profile, tell the parts that still live in
-    // AppState so they filter medicines and check-ins for the right person.
+    // AppState (consultations) so they use the right person.
     return BlocListener<ProfilesCubit, ProfilesState>(
       listenWhen: (prev, curr) => prev.activeProfile != curr.activeProfile,
       listener: (context, profiles) =>
