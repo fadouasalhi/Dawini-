@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
 import '../providers/app_state.dart';
@@ -196,7 +197,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     } else {
       final created = Medicine(
         id: 'm_${DateTime.now().millisecondsSinceEpoch}',
-        profileId: state.activeProfile.id,
+        profileId: context.read<ProfilesCubit>().state.activeProfile.id,
         name: _nameController.text.trim(),
         dose: _doseController.text.trim(),
         pillsPerDose: _pillsPerDose,

@@ -1,9 +1,12 @@
 // screens\my_consultations_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/consultation.dart';
+import '../models/profile.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'consultation_chat_screen.dart';
@@ -13,8 +16,15 @@ class MyConsultationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
+      selector: (profiles) => profiles.activeProfile,
+      builder: (context, profile) => _buildPage(context, profile),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Profile profile) {
     final state = context.watch<AppState>();
-    final items = state.consultationsForPatient(state.activeProfile.id);
+    final items = state.consultationsForPatient(profile.id);
 
     return Scaffold(
       backgroundColor: AppColors.background,

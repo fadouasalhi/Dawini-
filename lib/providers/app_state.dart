@@ -15,8 +15,6 @@ enum AppUserRole { patient, doctor }
 
 class AppState extends ChangeNotifier {
 
-  final List<Profile> _profiles = List.from(seedProfiles);
-
   final List<Medicine> _medicines = List.from(seedMedicines);
 
   final List<DoseLog> _doseLogs = List.from(seedDoseLogs);
@@ -28,13 +26,15 @@ class AppState extends ChangeNotifier {
   AppUserRole _role = AppUserRole.patient;
   Doctor? _currentDoctor;
 
-  Profile _activeProfile = seedProfiles[1]; // Mama
+  // Temporary copy of the active profile, kept in sync by a BlocListener in
+  // app.dart until medicines, check-ins and consultations move to Cubits.
+  Profile _activeProfile;
 
-  List<Profile>  get profiles   => List.unmodifiable(_profiles);
+  AppState(this._activeProfile);
+
   List<Medicine> get medicines  => List.unmodifiable(_medicines);
   List<DoseLog>  get doseLogs   => List.unmodifiable(_doseLogs);
   List<CheckIn>  get checkIns   => List.unmodifiable(_checkIns);
-  Profile        get activeProfile => _activeProfile;
   AppUserRole    get role       => _role;
   Doctor?        get currentDoctor => _currentDoctor;
   List<Doctor>   get doctors    => List.unmodifiable(_doctors);
@@ -51,26 +51,9 @@ class AppState extends ChangeNotifier {
   List<CheckIn> get activeCheckIns =>
       _checkIns.where((c) => c.profileId == _activeProfile.id).toList();
 
-  void switchProfile(Profile profile) {
+  void setActiveProfile(Profile profile) {
     _activeProfile = profile;
     notifyListeners();
-  }
-
-  void addProfile(Profile profile) {
-    _profiles.add(profile);
-    notifyListeners();
-  }
-
-  void setConsent(String profileId, bool hasConsent) {
-    final idx = _profiles.indexWhere((p) => p.id == profileId);
-    if (idx != -1) {
-      final updated = _profiles[idx].copyWith(hasConsent: hasConsent);
-      _profiles[idx] = updated;
-      if (_activeProfile.id == profileId) {
-        _activeProfile = updated;
-      }
-      notifyListeners();
-    }
   }
 
   void addMedicine(Medicine medicine) {

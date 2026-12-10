@@ -2,9 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
+import '../models/profile.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
@@ -20,11 +23,18 @@ class MedicineDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
+      selector: (profiles) => profiles.activeProfile,
+      builder: (context, profile) => _buildPage(context, profile),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Profile profile) {
     final state = context.watch<AppState>();
     final med =
         state.medicines.where((m) => m.id == medicine.id).firstOrNull ??
             medicine;
-    final profileName = state.activeProfile.name;
+    final profileName = profile.name;
     final locale = context.langCode;
     final last7 = state.last7DaysStatus(med.id);
 

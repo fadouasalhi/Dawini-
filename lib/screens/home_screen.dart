@@ -1,10 +1,13 @@
 // screens\home_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
+import '../models/profile.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dose_tile.dart';
@@ -23,8 +26,14 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
+      selector: (profiles) => profiles.activeProfile,
+      builder: (context, profile) => _buildPage(context, profile),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Profile profile) {
     final state = context.watch<AppState>();
-    final profile = state.activeProfile;
     final medicines = state.activeMedicines;
     final todayDoses = state.todayDoses;
     final nextDose = state.nextPendingDose;
