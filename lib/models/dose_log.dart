@@ -2,17 +2,9 @@
 
 import 'package:flutter/material.dart';
 
-enum DoseStatus {
-  taken,
+import 'db_format.dart';
 
-  late,
-
-  missed,
-
-  skipped,
-
-  pending,
-}
+enum DoseStatus { taken, late, missed, skipped, pending }
 
 extension DoseStatusLabel on DoseStatus {
   String get label {
@@ -45,12 +37,12 @@ class DoseLog {
   });
 
   DateTime get scheduledDateTime => DateTime(
-        date.year,
-        date.month,
-        date.day,
-        scheduledTime.hour,
-        scheduledTime.minute,
-      );
+    date.year,
+    date.month,
+    date.day,
+    scheduledTime.hour,
+    scheduledTime.minute,
+  );
 
   // Same medicine, same day and same time: it is the same dose.
   bool isSameSlot(String medId, TimeOfDay time, DateTime d) =>
@@ -67,6 +59,21 @@ class DoseLog {
       date: date,
     );
   }
+
+  // One row per medicine, day and time (the table has a UNIQUE rule on these).
+  Map<String, Object?> toMap() => {
+    'medicine_id': medicineId,
+    'scheduled_date': dayToText(date),
+    'scheduled_time': timeToText(scheduledTime),
+    'status': status.name,
+  };
+
+  factory DoseLog.fromMap(Map<String, Object?> map) => DoseLog(
+    medicineId: map['medicine_id'] as String,
+    date: dayFromText(map['scheduled_date'] as String),
+    scheduledTime: timeFromText(map['scheduled_time'] as String),
+    status: DoseStatus.values.byName(map['status'] as String),
+  );
 
   bool matches(String medId, DateTime d) =>
       medicineId == medId &&
