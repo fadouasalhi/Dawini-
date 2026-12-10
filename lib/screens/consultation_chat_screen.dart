@@ -1,11 +1,11 @@
 // screens\consultation_chat_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 
@@ -37,7 +37,7 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
   void _send() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    context.read<AppState>().sendMessage(
+    context.read<AppCubit>().sendMessage(
           widget.consultationId,
           text,
           widget.asDoctor ? SenderRole.doctor : SenderRole.patient,
@@ -56,7 +56,7 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final consultation = state.consultations
         .where((c) => c.id == widget.consultationId)
         .firstOrNull;
@@ -117,7 +117,7 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
           if (!isClosed)
             TextButton(
               onPressed: () =>
-                  context.read<AppState>().closeConsultation(consultation.id),
+                  context.read<AppCubit>().closeConsultation(consultation.id),
               style: TextButton.styleFrom(foregroundColor: AppColors.red),
               child: Text(context.tr('tele_close_consult')),
             ),

@@ -1,8 +1,8 @@
 // l10n\strings.dart
 
 import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
-import '../providers/app_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 
 const Map<String, Map<String, String>> _strings = {
   'app_name':            {'en': 'Dawini', 'ar': 'دواءِني'},
@@ -138,6 +138,73 @@ const Map<String, Map<String, String>> _strings = {
   'settings_title':      {'en': 'Settings', 'ar': 'الإعدادات'},
   'settings_language':   {'en': 'Language', 'ar': 'اللغة'},
   'settings_text_size':  {'en': 'Text size', 'ar': 'حجم النص'},
+  'location_title': {'en': 'Device location', 'ar': 'موقع الجهاز'},
+  'location_description': {
+    'en': 'Get your current location while using Dawini. Your location is not saved.',
+    'ar': 'اعرض موقعك الحالي أثناء استخدام دوائي. لا يتم حفظ موقعك.',
+  },
+  'location_loading': {'en': 'Getting your location…', 'ar': 'جارٍ تحديد موقعك…'},
+  'location_found': {'en': 'Current location received.', 'ar': 'تم تحديد الموقع الحالي.'},
+  'location_denied': {'en': 'Location permission was denied.', 'ar': 'تم رفض إذن الموقع.'},
+  'location_denied_forever': {
+    'en': 'Location permission is blocked. Enable it in app settings.',
+    'ar': 'إذن الموقع محظور. فعّله من إعدادات التطبيق.',
+  },
+  'location_service_off': {
+    'en': 'Location services are turned off on this device.',
+    'ar': 'خدمات الموقع متوقفة على هذا الجهاز.',
+  },
+  'location_failed': {'en': 'Could not retrieve your location. Try again.', 'ar': 'تعذّر تحديد موقعك. حاول مرة أخرى.'},
+  'location_latitude': {'en': 'Latitude', 'ar': 'خط العرض'},
+  'location_longitude': {'en': 'Longitude', 'ar': 'خط الطول'},
+  'location_accuracy': {'en': 'Accuracy', 'ar': 'الدقة'},
+  'location_get_button': {'en': 'Get my location', 'ar': 'تحديد موقعي'},
+  'location_open_settings': {'en': 'Open settings', 'ar': 'فتح الإعدادات'},
+  'firebase_title': {'en': 'Firebase and push notifications', 'ar': 'Firebase والإشعارات الفورية'},
+  'firebase_description': {
+    'en': 'Connect a Firebase project to receive push notifications and sync records when you explicitly choose to.',
+    'ar': 'اربط مشروع Firebase لاستقبال الإشعارات ومزامنة السجلات عند اختيارك ذلك.',
+  },
+  'firebase_setup_required': {
+    'en': 'Firebase is not configured. Add the Android app to Firebase and install its google-services.json file.',
+    'ar': 'لم يتم إعداد Firebase. أضف تطبيق Android إلى Firebase وضع ملف google-services.json الخاص به.',
+  },
+  'firebase_connect': {'en': 'Connect Firebase', 'ar': 'الاتصال بـ Firebase'},
+  'firebase_device_token': {'en': 'FCM device token', 'ar': 'رمز جهاز FCM'},
+  'firebase_copy_token': {'en': 'Copy token', 'ar': 'نسخ الرمز'},
+  'firebase_permission_denied': {
+    'en': 'Notification permission is off. Enable Dawini notifications in Android app settings.',
+    'ar': 'إذن الإشعارات متوقف. فعّل إشعارات دوائي من إعدادات تطبيق Android.',
+  },
+  'firebase_enable_notifications': {
+    'en': 'Request notification permission and get token',
+    'ar': 'طلب إذن الإشعارات والحصول على الرمز',
+  },
+  'firebase_sync_button': {'en': 'Sync local data to Firestore', 'ar': 'مزامنة البيانات مع Firestore'},
+  'firebase_sync_confirm_title': {'en': 'Sync health records?', 'ar': 'مزامنة السجلات الصحية؟'},
+  'firebase_sync_warning': {
+    'en': 'This uploads the profiles, medicines, dose history, and check-ins currently on this device to your private Firebase account. Continue?',
+    'ar': 'سيتم رفع الملفات والأدوية وسجل الجرعات وتسجيلات الحالة الموجودة على هذا الجهاز إلى حساب Firebase الخاص بك. هل تريد المتابعة؟',
+  },
+  'firebase_last_received': {'en': 'Last notification received', 'ar': 'آخر إشعار مستلم'},
+  'firebase_last_opened': {'en': 'Last notification opened', 'ar': 'آخر إشعار تم فتحه'},
+  'firebase_last_sync': {'en': 'Last cloud sync', 'ar': 'آخر مزامنة سحابية'},
+  'supabase_title': {'en': 'Supabase remote database', 'ar': 'قاعدة بيانات Supabase السحابية'},
+  'supabase_description': {
+    'en': 'Test Supabase connectivity and explicitly sync this device data to UID-protected PostgreSQL tables.',
+    'ar': 'اختبر الاتصال بـ Supabase ثم زامن بيانات هذا الجهاز إلى جداول PostgreSQL المحمية بمعرّف المستخدم.',
+  },
+  'supabase_user_id': {'en': 'Supabase user ID', 'ar': 'معرّف مستخدم Supabase'},
+  'supabase_connected': {'en': 'Connected', 'ar': 'متصل'},
+  'supabase_last_sync': {'en': 'Last Supabase sync', 'ar': 'آخر مزامنة لـ Supabase'},
+  'supabase_remote_counts': {'en': 'Remote records', 'ar': 'السجلات السحابية'},
+  'supabase_test_connection': {'en': 'Test Supabase connection', 'ar': 'اختبار الاتصال بـ Supabase'},
+  'supabase_sync_button': {'en': 'Sync to Supabase', 'ar': 'المزامنة مع Supabase'},
+  'supabase_sync_confirm_title': {'en': 'Sync to Supabase?', 'ar': 'المزامنة مع Supabase؟'},
+  'supabase_sync_warning': {
+    'en': 'This replaces remote Dawini records for the current Supabase anonymous user with the profiles, medicines, dose logs, and check-ins currently on this device.',
+    'ar': 'سيتم استبدال سجلات دوائي السحابية للمستخدم المجهول الحالي بالملفات والأدوية وسجل الجرعات وتسجيلات الحالة الموجودة على هذا الجهاز.',
+  },
   'settings_text_standard':{'en': 'Standard', 'ar': 'عادي'},
   'settings_text_large': {'en': 'Large', 'ar': 'كبير'},
   'settings_text_xlarge':{'en': 'Extra Large', 'ar': 'كبير جداً'},
@@ -145,8 +212,8 @@ const Map<String, Map<String, String>> _strings = {
   'settings_version':    {'en': 'Version 1.0.0', 'ar': 'الإصدار 1.0.0'},
   'settings_preview_label': {'en': 'Preview', 'ar': 'معاينة'},
   'settings_preview_text': {'en': 'Take 1 tablet now', 'ar': 'تناول حبة واحدة الآن'},
-  'settings_privacy_title': {'en': 'Your records stay on this phone.', 'ar': 'تبقى سجلاتك على هذا الهاتف.'},
-  'settings_privacy_body': {'en': 'Dawini stores your medicine and check-in records on this phone. Messages are shared only if you start a doctor consultation.', 'ar': 'يحفظ دواءِني سجلات أدويتك وحالتك على هذا الهاتف. تُشارك الرسائل فقط إذا بدأت استشارة مع طبيب.'},
+  'settings_privacy_title': {'en': 'Your records stay on this phone by default.', 'ar': 'تبقى سجلاتك على هذا الهاتف افتراضياً.'},
+  'settings_privacy_body': {'en': 'Dawini stores your medicine and check-in records on this phone. If you choose cloud sync, records are sent to your private Firebase account. Messages are shared only if you start a doctor consultation.', 'ar': 'يحفظ دواءِني سجلات أدويتك وحالتك على هذا الهاتف. إذا اخترت المزامنة السحابية، تُرسل السجلات إلى حسابك الخاص في Firebase. لا تُشارك الرسائل إلا عند بدء استشارة.'},
   'settings_important_title': {'en': 'Not medical advice.', 'ar': 'ليس استشارة طبية.'},
   'settings_important_body': {'en': 'Dawini stores your records and reminds you. It does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
   'settings_footer':     {'en': 'Dawini - Version 1.0', 'ar': 'دواءِني - الإصدار 1.0'},
@@ -361,12 +428,12 @@ String _translate(String key, String locale, {Map<String, String>? args}) {
 
 extension AppLocalizations on BuildContext {
   String tr(String key) {
-    final locale = Provider.of<AppState>(this, listen: false).locale;
+    final locale = context.read<AppCubit>().state.locale;
     return _translate(key, locale.languageCode);
   }
 
   String trArgs(String key, Map<String, String> args) {
-    final locale = Provider.of<AppState>(this, listen: false).locale;
+    final locale = context.read<AppCubit>().state.locale;
     return _translate(key, locale.languageCode, args: args);
   }
 }

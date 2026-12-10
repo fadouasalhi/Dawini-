@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glucose_chart_card.dart';
 import '../widgets/medicine_calendar_card.dart';
@@ -28,7 +28,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = context.watch<AppCubit>().state;
     final profile = state.activeProfile;
     final locale = state.locale.languageCode;
     final stats = state.doseStatsForPeriod(_selectedDays);

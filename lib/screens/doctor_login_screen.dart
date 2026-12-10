@@ -1,9 +1,9 @@
 // screens\doctor_login_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/primary_button.dart';
@@ -30,9 +30,7 @@ class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
   }
 
   void _signIn() {
-    final err = context
-        .read<AppState>()
-        .loginDoctor(_licenseController.text, _codeController.text);
+    final err = context.read<AppCubit>().loginDoctor(_licenseController.text, _codeController.text);
     if (err != null) {
       setState(() => _errorKey = err);
       return;

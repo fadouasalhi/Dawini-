@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/medicine_image.dart';
 import '../widgets/primary_button.dart';
@@ -175,7 +175,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     }
     if (!formValid || _times.isEmpty) return;
 
-    final state = context.read<AppState>();
+    final state = context.read<AppCubit>().state;
     final pillsLeft = int.parse(_pillsLeftController.text.trim());
 
     if (_isEditing) {
@@ -192,7 +192,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         photoBytes: _photoBytes,
         clearPhotoBytes: _photoBytes == null,
       );
-      state.updateMedicine(updated);
+      context.read<AppCubit>().updateMedicine(updated);
     } else {
       final created = Medicine(
         id: 'm_${DateTime.now().millisecondsSinceEpoch}',
@@ -208,7 +208,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         photoAsset: _photoAsset ?? 'assets/images/pills.jpg',
         photoBytes: _photoBytes,
       );
-      state.addMedicine(created);
+      context.read<AppCubit>().addMedicine(created);
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -219,7 +219,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = context.watch<AppState>().locale.languageCode;
+    final locale = context.watch<AppCubit>().state.locale.languageCode;
     final dateText = DateFormat.yMMMd(locale).format(_expiryDate);
 
     return Scaffold(

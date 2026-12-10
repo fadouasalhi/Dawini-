@@ -1,11 +1,11 @@
 // screens\payment_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../providers/app_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/consultation.dart';
 import '../models/doctor.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/primary_button.dart';
@@ -49,7 +49,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (!mounted) return;
 
     final consultation =
-        context.read<AppState>().startConsultation(widget.doctor.id);
+        context.read<AppCubit>().startConsultation(widget.doctor.id);
     setState(() {
       _isProcessing = false;
       _createdConsultation = consultation;
