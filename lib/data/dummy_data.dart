@@ -291,6 +291,7 @@ final List<Consultation> seedConsultations = [
     id: 'c1',
     doctorId: 'd1',
     patientProfileId: 'p2',
+    patientName: 'Mama',
     status: ConsultationStatus.active,
     paidAmount: 2000,
     createdAt: _now.subtract(const Duration(hours: 2)),

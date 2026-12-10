@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/doctors/doctors_cubit.dart';
 import '../cubits/doctors/doctors_state.dart';
-import '../cubits/profiles/profiles_cubit.dart';
-import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
@@ -37,15 +35,18 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    context.read<DoctorsCubit>().sendMessage(
+    _controller.clear();
+    final sent = await context.read<DoctorsCubit>().sendMessage(
           widget.consultationId,
           text,
           widget.asDoctor ? SenderRole.doctor : SenderRole.patient,
         );
-    _controller.clear();
+    // Not sent (offline): give the text back so it is not lost.
+    if (!sent && mounted && _controller.text.isEmpty) _controller.text = text;
+    if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -60,14 +61,11 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<DoctorsCubit, DoctorsState>(
-      builder: (context, state) => BlocBuilder<ProfilesCubit, ProfilesState>(
-        builder: (context, profiles) => _buildPage(context, state, profiles),
-      ),
+      builder: (context, state) => _buildPage(context, state),
     );
   }
 
-  Widget _buildPage(
-      BuildContext context, DoctorsState state, ProfilesState profiles) {
+  Widget _buildPage(BuildContext context, DoctorsState state) {
     final consultation = state.consultationById(widget.consultationId);
 
     if (consultation == null) {
@@ -78,13 +76,12 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
     }
 
     final doctor = state.doctorById(consultation.doctorId);
-    final patient = profiles.profileById(consultation.patientProfileId);
 
     final headerName = widget.asDoctor
-        ? (patient?.name ?? 'Patient')
+        ? consultation.patientName
         : (doctor?.name ?? 'Doctor');
     final headerPhoto = widget.asDoctor
-        ? (patient?.photoAsset ?? 'assets/images/mama.jpg')
+        ? consultation.patientPhoto
         : (doctor?.photoAsset ?? 'assets/images/nadia.jpg');
     final isClosed = consultation.status == ConsultationStatus.closed;
 

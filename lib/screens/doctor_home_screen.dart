@@ -6,8 +6,6 @@ import '../cubits/auth/auth_cubit.dart';
 import '../cubits/auth/auth_state.dart';
 import '../cubits/doctors/doctors_cubit.dart';
 import '../cubits/doctors/doctors_state.dart';
-import '../cubits/profiles/profiles_cubit.dart';
-import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
@@ -36,16 +34,13 @@ class DoctorHomeScreen extends StatelessWidget {
     return BlocSelector<AuthCubit, AuthState, String?>(
       selector: (auth) => auth.doctorId,
       builder: (context, doctorId) => BlocBuilder<DoctorsCubit, DoctorsState>(
-        builder: (context, state) => BlocBuilder<ProfilesCubit, ProfilesState>(
-          builder: (context, profiles) =>
-              _buildPage(context, state.doctorById(doctorId), state, profiles),
-        ),
+        builder: (context, state) =>
+            _buildPage(context, state.doctorById(doctorId), state),
       ),
     );
   }
 
-  Widget _buildPage(BuildContext context, Doctor? doctor, DoctorsState state,
-      ProfilesState profiles) {
+  Widget _buildPage(BuildContext context, Doctor? doctor, DoctorsState state) {
     if (doctor == null) {
       return const Scaffold(body: SizedBox.shrink());
     }
@@ -168,9 +163,7 @@ class DoctorHomeScreen extends StatelessWidget {
                 for (final c in inbox) ...[
                   _ConsultationInboxTile(
                     consultation: c,
-                    patientName:
-                        profiles.profileById(c.patientProfileId)?.name ??
-                        'Patient',
+                    patientName: c.patientName,
                     onTap: () {
                       Navigator.push(
                         context,

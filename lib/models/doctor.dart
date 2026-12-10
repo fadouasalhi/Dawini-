@@ -58,4 +58,30 @@ class Doctor {
       isAvailable: isAvailable ?? this.isAvailable,
     );
   }
+
+  // Row from the Supabase "doctors" table. photo_url holds an asset name for
+  // the demo doctors.
+  factory Doctor.fromMap(Map<String, dynamic> map) => Doctor(
+    id: map['id'] as String,
+    name: map['name'] as String,
+    specialty: map['specialty'] as String,
+    yearsExperience: (map['years_experience'] as num?)?.toInt() ?? 0,
+    languages: ((map['languages'] as List?) ?? const []).cast<String>(),
+    bio: (map['bio'] as String?) ?? '',
+    photoAsset: (map['photo_url'] as String?) ?? 'assets/images/nadia.jpg',
+    rating: (map['rating'] as num?)?.toDouble() ?? 0,
+    consultationPrice: (map['price'] as num?)?.toDouble() ?? 0,
+    licenseNumber: map['license_number'] as String,
+    isVerified: map['is_verified'] as bool? ?? false,
+    isAvailable: map['is_available'] as bool? ?? true,
+  );
+
+  // Only the columns a doctor is allowed to change (see schema.sql).
+  Map<String, dynamic> toEditableMap() => {
+    'specialty': specialty,
+    'bio': bio,
+    'price': consultationPrice,
+    'languages': languages,
+    'is_available': isAvailable,
+  };
 }

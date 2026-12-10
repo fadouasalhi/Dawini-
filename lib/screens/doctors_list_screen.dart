@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/auth/auth_cubit.dart';
 import '../cubits/doctors/doctors_cubit.dart';
 import '../cubits/doctors/doctors_state.dart';
 import '../l10n/strings.dart';
@@ -21,14 +22,28 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
   String _selectedSpecialty = '';
 
   @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  // Fresh list from Supabase each time the screen opens (and after offline).
+  void _reload() {
+    context.read<AuthCubit>().connectIfNeeded();
+    context.read<DoctorsCubit>().refreshDoctors();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocSelector<DoctorsCubit, DoctorsState, List<Doctor>>(
-      selector: (state) => state.doctors,
-      builder: (context, doctors) => _buildPage(context, doctors),
+    return BlocBuilder<DoctorsCubit, DoctorsState>(
+      buildWhen: (prev, curr) =>
+          prev.doctors != curr.doctors || prev.offline != curr.offline,
+      builder: (context, state) =>
+          _buildPage(context, state.doctors, state.offline),
     );
   }
 
-  Widget _buildPage(BuildContext context, List<Doctor> doctors) {
+  Widget _buildPage(BuildContext context, List<Doctor> doctors, bool offline) {
     final specialties = <String>[
       '',
       ...doctors.map((d) => d.specialty).toSet(),
@@ -99,6 +114,9 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            if (doctors.isEmpty && offline)
+              Expanded(child: _OfflineMessage(onRetry: _reload))
+            else
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.all(20),
@@ -250,6 +268,44 @@ class _DoctorCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Shown when the doctors cannot be loaded (no internet).
+class _OfflineMessage extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _OfflineMessage({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.wifi_off_rounded,
+              color: AppColors.muted,
+              size: 40,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              context.tr('tele_err_offline'),
+              textAlign: TextAlign.center,
+              style: AppTextStyles.body.copyWith(color: AppColors.muted),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(context.tr('tele_retry')),
             ),
           ],
         ),
