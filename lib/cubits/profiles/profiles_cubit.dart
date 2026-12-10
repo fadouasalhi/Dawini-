@@ -1,6 +1,7 @@
 // Adds profiles, switches the active one and toggles family consent.
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../models/profile.dart';
 import '../../repositories/profile_repository.dart';
 import 'profiles_state.dart';
@@ -29,11 +30,13 @@ class ProfilesCubit extends Cubit<ProfilesState> {
     final current = state.profileById(profileId);
     if (current == null) return;
     final updated = current.copyWith(hasConsent: hasConsent);
-    emit(state.copyWith(
-      profiles: [
-        for (final p in state.profiles) p.id == profileId ? updated : p,
-      ],
-    ));
+    emit(
+      state.copyWith(
+        profiles: [
+          for (final p in state.profiles) p.id == profileId ? updated : p,
+        ],
+      ),
+    );
     await _repository.updateProfile(updated);
   }
 }

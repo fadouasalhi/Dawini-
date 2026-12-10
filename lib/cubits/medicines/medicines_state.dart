@@ -2,6 +2,7 @@
 // The "active" helpers only look at the profile selected in ProfilesCubit.
 
 import 'package:equatable/equatable.dart';
+
 import '../../models/dose_log.dart';
 import '../../models/medicine.dart';
 
@@ -99,11 +100,13 @@ class MedicinesState extends Equatable {
 
     for (int offset = days - 1; offset >= 0; offset--) {
       final day = today.subtract(Duration(days: offset));
-      final logs = activeDoseLogs.where((l) =>
-          l.date.year == day.year &&
-          l.date.month == day.month &&
-          l.date.day == day.day &&
-          l.status != DoseStatus.pending);
+      final logs = activeDoseLogs.where(
+        (l) =>
+            l.date.year == day.year &&
+            l.date.month == day.month &&
+            l.date.day == day.day &&
+            l.status != DoseStatus.pending,
+      );
       DoseStatus? dayStatus;
       if (logs.any((l) => l.status == DoseStatus.missed)) {
         dayStatus = DoseStatus.missed;
@@ -119,7 +122,8 @@ class MedicinesState extends Equatable {
 
   // Used by the Medicine details chart.
   List<({DateTime date, int taken, int missed, int total})> last7DaysStatus(
-      String medicineId) {
+    String medicineId,
+  ) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final result = <({DateTime date, int taken, int missed, int total})>[];

@@ -2,8 +2,10 @@
 // It listens to ProfilesCubit so the "active" lists follow the selected profile.
 
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../models/dose_log.dart';
 import '../../models/medicine.dart';
 import '../../repositories/medicine_repository.dart';
@@ -15,8 +17,7 @@ class MedicinesCubit extends Cubit<MedicinesState> {
   late final StreamSubscription _profileSub;
 
   MedicinesCubit(this._repository, ProfilesCubit profilesCubit)
-      : super(MedicinesState(
-            profileId: profilesCubit.state.activeProfile.id)) {
+    : super(MedicinesState(profileId: profilesCubit.state.activeProfile.id)) {
     _profileSub = profilesCubit.stream.listen((profiles) {
       final id = profiles.activeProfile.id;
       if (id != state.profileId) emit(state.copyWith(profileId: id));
@@ -44,10 +45,12 @@ class MedicinesCubit extends Cubit<MedicinesState> {
             date: today,
           ),
     ];
-    emit(state.copyWith(
-      medicines: [...state.medicines, medicine],
-      doseLogs: [...state.doseLogs, ...todayLogs],
-    ));
+    emit(
+      state.copyWith(
+        medicines: [...state.medicines, medicine],
+        doseLogs: [...state.doseLogs, ...todayLogs],
+      ),
+    );
     await _repository.addMedicine(medicine, todayLogs);
   }
 
@@ -58,11 +61,14 @@ class MedicinesCubit extends Cubit<MedicinesState> {
   }
 
   Future<void> deleteMedicine(String medicineId) async {
-    emit(state.copyWith(
-      medicines: state.medicines.where((m) => m.id != medicineId).toList(),
-      doseLogs:
-          state.doseLogs.where((l) => l.medicineId != medicineId).toList(),
-    ));
+    emit(
+      state.copyWith(
+        medicines: state.medicines.where((m) => m.id != medicineId).toList(),
+        doseLogs: state.doseLogs
+            .where((l) => l.medicineId != medicineId)
+            .toList(),
+      ),
+    );
     await _repository.deleteMedicine(medicineId);
   }
 
@@ -72,15 +78,20 @@ class MedicinesCubit extends Cubit<MedicinesState> {
     required TimeOfDay scheduledTime,
     required DateTime date,
   }) async {
-    final log = _findOrCreateLog(medicineId, scheduledTime, date)
-        .copyWith(status: DoseStatus.taken);
+    final log = _findOrCreateLog(
+      medicineId,
+      scheduledTime,
+      date,
+    ).copyWith(status: DoseStatus.taken);
 
     var medicines = state.medicines;
     final med = state.medicineById(medicineId);
     Medicine? updatedMed;
     if (med != null && med.pillsLeft > 0) {
-      final nextLeft =
-          (med.pillsLeft - med.pillsPerDose).clamp(0, med.pillsLeft);
+      final nextLeft = (med.pillsLeft - med.pillsPerDose).clamp(
+        0,
+        med.pillsLeft,
+      );
       updatedMed = med.copyWith(pillsLeft: nextLeft);
       medicines = _replaceMedicine(updatedMed);
     }
@@ -95,14 +106,20 @@ class MedicinesCubit extends Cubit<MedicinesState> {
     required TimeOfDay scheduledTime,
     required DateTime date,
   }) async {
-    final log = _findOrCreateLog(medicineId, scheduledTime, date)
-        .copyWith(status: DoseStatus.skipped);
+    final log = _findOrCreateLog(
+      medicineId,
+      scheduledTime,
+      date,
+    ).copyWith(status: DoseStatus.skipped);
     emit(state.copyWith(doseLogs: _withLog(log)));
     await _repository.saveDoseLog(log);
   }
 
   DoseLog _findOrCreateLog(
-      String medicineId, TimeOfDay scheduledTime, DateTime date) {
+    String medicineId,
+    TimeOfDay scheduledTime,
+    DateTime date,
+  ) {
     return state.doseLogs
             .where((l) => l.isSameSlot(medicineId, scheduledTime, date))
             .firstOrNull ??
@@ -118,7 +135,8 @@ class MedicinesCubit extends Cubit<MedicinesState> {
   List<DoseLog> _withLog(DoseLog log) {
     final logs = List.of(state.doseLogs);
     final i = logs.indexWhere(
-        (l) => l.isSameSlot(log.medicineId, log.scheduledTime, log.date));
+      (l) => l.isSameSlot(log.medicineId, log.scheduledTime, log.date),
+    );
     if (i == -1) {
       logs.add(log);
     } else {
@@ -128,8 +146,8 @@ class MedicinesCubit extends Cubit<MedicinesState> {
   }
 
   List<Medicine> _replaceMedicine(Medicine updated) => [
-        for (final m in state.medicines) m.id == updated.id ? updated : m,
-      ];
+    for (final m in state.medicines) m.id == updated.id ? updated : m,
+  ];
 
   @override
   Future<void> close() {

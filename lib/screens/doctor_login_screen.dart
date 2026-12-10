@@ -1,9 +1,10 @@
 // screens\doctor_login_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/auth/auth_cubit.dart';
+import '../cubits/auth/auth_state.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/primary_button.dart';
@@ -30,22 +31,33 @@ class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
   }
 
   void _signIn() {
-    final err = context
-        .read<AppState>()
+    context
+        .read<AuthCubit>()
         .loginDoctor(_licenseController.text, _codeController.text);
-    if (err != null) {
-      setState(() => _errorKey = err);
-      return;
+  }
+
+  // Signed in: open the doctor home. Failed: show the error under the form.
+  void _onAuthChanged(BuildContext context, AuthState auth) {
+    if (auth.isDoctor) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const DoctorHomeScreen()),
+        (_) => false,
+      );
+    } else {
+      setState(() => _errorKey = auth.errorKey);
     }
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const DoctorHomeScreen()),
-      (_) => false,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<AuthCubit, AuthState>(
+      listener: _onAuthChanged,
+      child: _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(context.tr('doc_login_title'))),

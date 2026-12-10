@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/profiles/profiles_cubit.dart';
 import '../cubits/profiles/profiles_state.dart';
+import '../cubits/doctors/doctors_cubit.dart';
+import '../cubits/doctors/doctors_state.dart';
 import '../l10n/strings.dart';
 import '../models/consultation.dart';
 import '../models/profile.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'consultation_chat_screen.dart';
 
@@ -18,12 +19,14 @@ class MyConsultationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
       selector: (profiles) => profiles.activeProfile,
-      builder: (context, profile) => _buildPage(context, profile),
+      builder: (context, profile) => BlocBuilder<DoctorsCubit, DoctorsState>(
+        builder: (context, state) => _buildPage(context, profile, state),
+      ),
     );
   }
 
-  Widget _buildPage(BuildContext context, Profile profile) {
-    final state = context.watch<AppState>();
+  Widget _buildPage(
+      BuildContext context, Profile profile, DoctorsState state) {
     final items = state.consultationsForPatient(profile.id);
 
     return Scaffold(
@@ -44,9 +47,7 @@ class MyConsultationsScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                 itemBuilder: (context, i) {
                   final c = items[i];
-                  final doc = state.doctors
-                      .where((d) => d.id == c.doctorId)
-                      .firstOrNull;
+                  final doc = state.doctorById(c.doctorId);
                   final lastMsg =
                       c.messages.isEmpty ? '' : c.messages.last.text;
                   final isClosed = c.status == ConsultationStatus.closed;

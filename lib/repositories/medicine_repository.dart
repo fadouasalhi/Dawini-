@@ -32,7 +32,8 @@ class MedicineRepository {
   // Insert or replace the log for this medicine, day and time.
   Future<void> saveDoseLog(DoseLog log) async {
     final i = _doseLogs.indexWhere(
-        (l) => l.isSameSlot(log.medicineId, log.scheduledTime, log.date));
+      (l) => l.isSameSlot(log.medicineId, log.scheduledTime, log.date),
+    );
     if (i == -1) {
       _doseLogs.add(log);
     } else {
