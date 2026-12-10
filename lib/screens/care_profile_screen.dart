@@ -1,10 +1,10 @@
 // screens\care_profile_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/profile.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import 'nav_shell.dart';
@@ -43,7 +43,7 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    final state = context.read<AppState>();
+    final profilesCubit = context.read<ProfilesCubit>();
     final newProfile = Profile(
       id: 'p_${DateTime.now().millisecondsSinceEpoch}',
       name: _nameController.text.trim(),
@@ -52,8 +52,8 @@ class _CareProfileScreenState extends State<CareProfileScreen> {
       hasConsent: true,
     );
 
-    state.addProfile(newProfile);
-    state.switchProfile(newProfile);
+    profilesCubit.addProfile(newProfile);
+    profilesCubit.switchProfile(newProfile);
 
     Navigator.pushAndRemoveUntil(
       context,

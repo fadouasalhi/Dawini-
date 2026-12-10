@@ -1,7 +1,8 @@
 // screens\consultation_chat_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
@@ -70,9 +71,10 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
 
     final doctor =
         state.doctors.where((d) => d.id == consultation.doctorId).firstOrNull;
-    final patient = state.profiles
-        .where((p) => p.id == consultation.patientProfileId)
-        .firstOrNull;
+    final patient = context
+        .read<ProfilesCubit>()
+        .state
+        .profileById(consultation.patientProfileId);
 
     final headerName = widget.asDoctor
         ? (patient?.name ?? 'Patient')

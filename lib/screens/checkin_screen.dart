@@ -2,7 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/check_in.dart';
 import '../providers/app_state.dart';
@@ -78,7 +79,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
     state.addCheckIn(
       CheckIn(
-        profileId: state.activeProfile.id,
+        profileId: context.read<ProfilesCubit>().state.activeProfile.id,
         date: DateTime.now(),
         mood: _selectedMood,
         symptoms: _selectedSymptoms.toList(),

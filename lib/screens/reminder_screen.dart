@@ -1,10 +1,13 @@
 // screens\reminder_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
+import '../models/profile.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/medicine_image.dart';
@@ -21,8 +24,14 @@ class ReminderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final profileName = state.activeProfile.name;
+    return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
+      selector: (profiles) => profiles.activeProfile,
+      builder: (context, profile) => _buildPage(context, profile),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Profile profile) {
+    final profileName = profile.name;
     final scheduledTime = doseLog?.scheduledTime ??
         medicine.times.firstOrNull ??
         const TimeOfDay(hour: 8, minute: 0);
