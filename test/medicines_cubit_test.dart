@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dawini/cubits/medicines/medicines_cubit.dart';
 import 'package:dawini/cubits/profiles/profiles_cubit.dart';
+import 'package:dawini/data/memory_store.dart';
 import 'package:dawini/models/dose_log.dart';
 import 'package:dawini/models/medicine.dart';
 import 'package:dawini/repositories/medicine_repository.dart';
@@ -14,9 +15,10 @@ void main() {
   late MedicinesCubit medicines;
 
   setUp(() async {
-    profiles = ProfilesCubit(ProfileRepository());
+    final store = MemoryStore();
+    profiles = ProfilesCubit(MemoryProfileRepository(store));
     await profiles.load();
-    medicines = MedicinesCubit(MedicineRepository(), profiles);
+    medicines = MedicinesCubit(MemoryMedicineRepository(store), profiles);
     await medicines.load();
   });
 
@@ -37,7 +39,8 @@ void main() {
 
     final after = medicines.state.medicineById(dose.medicineId)!;
     final log = medicines.state.doseLogs.firstWhere(
-        (l) => l.isSameSlot(dose.medicineId, dose.scheduledTime, dose.date));
+      (l) => l.isSameSlot(dose.medicineId, dose.scheduledTime, dose.date),
+    );
     expect(log.status, DoseStatus.taken);
     expect(after.pillsLeft, before.pillsLeft - before.pillsPerDose);
     // the old log object is left untouched (immutable)
@@ -57,8 +60,9 @@ void main() {
     expect(medicines.state.medicineById(dose.medicineId)!.pillsLeft, before);
     expect(
       medicines.state.doseLogs
-          .firstWhere((l) =>
-              l.isSameSlot(dose.medicineId, dose.scheduledTime, dose.date))
+          .firstWhere(
+            (l) => l.isSameSlot(dose.medicineId, dose.scheduledTime, dose.date),
+          )
           .status,
       DoseStatus.skipped,
     );
@@ -79,18 +83,23 @@ void main() {
 
     await medicines.addMedicine(med);
     expect(medicines.state.activeMedicines.any((m) => m.id == 'm_test'), true);
-    expect(medicines.state.todayDoses.any((l) => l.medicineId == 'm_test'),
-        true);
+    expect(
+      medicines.state.todayDoses.any((l) => l.medicineId == 'm_test'),
+      true,
+    );
 
     await medicines.deleteMedicine('m_test');
     expect(medicines.state.medicineById('m_test'), isNull);
-    expect(medicines.state.doseLogs.any((l) => l.medicineId == 'm_test'),
-        false);
+    expect(
+      medicines.state.doseLogs.any((l) => l.medicineId == 'm_test'),
+      false,
+    );
   });
 
   test('active lists follow the selected profile', () async {
-    final other = profiles.state.profiles
-        .firstWhere((p) => p.id != profiles.state.activeProfileId);
+    final other = profiles.state.profiles.firstWhere(
+      (p) => p.id != profiles.state.activeProfileId,
+    );
 
     profiles.switchProfile(other);
     await Future<void>.delayed(Duration.zero);

@@ -13,12 +13,14 @@ class ProfilesCubit extends Cubit<ProfilesState> {
 
   Future<void> load() async {
     final profiles = await _repository.fetchProfiles();
-    final activeId = await _repository.fetchDefaultActiveId();
+    final activeId = await _repository.fetchActiveId();
     emit(ProfilesState(profiles: profiles, activeProfileId: activeId));
   }
 
-  void switchProfile(Profile profile) {
+  // Remembered, so the app reopens on the same person.
+  Future<void> switchProfile(Profile profile) async {
     emit(state.copyWith(activeProfileId: profile.id));
+    await _repository.saveActiveId(profile.id);
   }
 
   Future<void> addProfile(Profile profile) async {

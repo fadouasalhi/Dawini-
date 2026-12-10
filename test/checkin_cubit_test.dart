@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dawini/cubits/checkin/checkin_cubit.dart';
 import 'package:dawini/cubits/profiles/profiles_cubit.dart';
+import 'package:dawini/data/memory_store.dart';
 import 'package:dawini/models/check_in.dart';
 import 'package:dawini/repositories/checkin_repository.dart';
 import 'package:dawini/repositories/profile_repository.dart';
@@ -12,9 +13,10 @@ void main() {
   late CheckInCubit checkIns;
 
   setUp(() async {
-    profiles = ProfilesCubit(ProfileRepository());
+    final store = MemoryStore();
+    profiles = ProfilesCubit(MemoryProfileRepository(store));
     await profiles.load();
-    checkIns = CheckInCubit(CheckInRepository(), profiles);
+    checkIns = CheckInCubit(MemoryCheckInRepository(store), profiles);
     await checkIns.load();
   });
 
