@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../cubits/auth/auth_cubit.dart';
 import '../cubits/auth/auth_state.dart';
 import '../l10n/strings.dart';
@@ -10,6 +11,7 @@ import '../widgets/demo_banner.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
 import 'doctor_home_screen.dart';
+import 'doctor_register_screen.dart';
 
 class DoctorLoginScreen extends StatefulWidget {
   const DoctorLoginScreen({super.key});
@@ -19,25 +21,29 @@ class DoctorLoginScreen extends StatefulWidget {
 }
 
 class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
-  final _licenseController = TextEditingController(text: 'DZ-DOC-1001');
-  final _codeController = TextEditingController(text: '123456');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   String? _errorKey;
 
   @override
   void dispose() {
-    _licenseController.dispose();
-    _codeController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   void _signIn() {
-    context
-        .read<AuthCubit>()
-        .loginDoctor(_licenseController.text, _codeController.text);
+    FocusScope.of(context).unfocus();
+    context.read<AuthCubit>().loginDoctor(
+      _emailController.text,
+      _passwordController.text,
+    );
   }
 
   // Signed in: open the doctor home. Failed: show the error under the form.
+  // Only when this screen is on top (the register screen listens too).
   void _onAuthChanged(BuildContext context, AuthState auth) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     if (auth.isDoctor) {
       Navigator.pushAndRemoveUntil(
         context,
@@ -52,6 +58,7 @@ class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (prev, curr) => prev.attempt != curr.attempt,
       listener: _onAuthChanged,
       child: _buildPage(context),
     );
@@ -67,35 +74,42 @@ class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DemoBanner(extraText: context.tr('doc_demo_creds')),
+              DemoBanner(extraText: context.tr('doc_demo_verification')),
               const SizedBox(height: 18),
 
               SectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(context.tr('doc_license_label'),
-                        style: AppTextStyles.subheading),
+                    Text(
+                      context.tr('doc_email_label'),
+                      style: AppTextStyles.subheading,
+                    ),
                     const SizedBox(height: 6),
                     TextField(
-                      controller: _licenseController,
+                      controller: _emailController,
                       style: AppTextStyles.inputText,
+                      keyboardType: TextInputType.emailAddress,
+                      autocorrect: false,
                       decoration: InputDecoration(
-                        hintText: context.tr('doc_license_label'),
-                        prefixIcon: const Icon(Icons.badge_outlined),
+                        hintText: context.tr('doc_email_label'),
+                        prefixIcon: const Icon(Icons.alternate_email_rounded),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(context.tr('doc_code_label'),
-                        style: AppTextStyles.subheading),
+                    Text(
+                      context.tr('doc_password_label'),
+                      style: AppTextStyles.subheading,
+                    ),
                     const SizedBox(height: 6),
                     TextField(
-                      controller: _codeController,
+                      controller: _passwordController,
                       style: AppTextStyles.inputText,
-                      keyboardType: TextInputType.number,
+                      obscureText: true,
+                      onSubmitted: (_) => _signIn(),
                       decoration: InputDecoration(
-                        hintText: context.tr('doc_code_label'),
-                        prefixIcon: const Icon(Icons.pin_outlined),
+                        hintText: context.tr('doc_password_label'),
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
                       ),
                     ),
                     if (_errorKey != null) ...[
@@ -113,10 +127,14 @@ class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
               ),
               const SizedBox(height: 20),
 
-              PrimaryButton(
-                label: context.tr('doc_verify_btn'),
-                icon: Icons.verified_user_outlined,
-                onPressed: _signIn,
+              // Disabled while the request is running.
+              BlocSelector<AuthCubit, AuthState, bool>(
+                selector: (auth) => auth.busy,
+                builder: (context, busy) => PrimaryButton(
+                  label: context.tr('doc_signin_btn'),
+                  icon: Icons.login_rounded,
+                  onPressed: busy ? null : _signIn,
+                ),
               ),
               const SizedBox(height: 20),
 
@@ -130,15 +148,35 @@ class _DoctorLoginScreenState extends State<DoctorLoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr('doc_reg_title'),
-                      style: AppTextStyles.subheading
-                          .copyWith(color: AppColors.primaryDark),
+                      context.tr('doc_first_time_title'),
+                      style: AppTextStyles.subheading.copyWith(
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      context.tr('doc_reg_body'),
-                      style: AppTextStyles.body
-                          .copyWith(color: AppColors.primaryDark),
+                      context.tr('doc_first_time_body'),
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DoctorRegisterScreen(),
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primaryDark,
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: const Icon(Icons.verified_user_outlined),
+                      label: Text(
+                        context.tr('doc_create_account'),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ],
                 ),

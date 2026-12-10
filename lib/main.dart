@@ -1,9 +1,13 @@
 // App entry point: creates the repositories and Cubits, loads them, then starts Dawini.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'config/supabase_config.dart';
 import 'cubits/auth/auth_cubit.dart';
 import 'cubits/checkin/checkin_cubit.dart';
 import 'cubits/doctors/doctors_cubit.dart';
@@ -29,7 +33,11 @@ Future<void> main() async {
 // Builds every Cubit and loads its data before the first frame.
 // sqflite does not run in the browser, so on Chrome (and in the unit tests)
 // the same repositories work on an in-memory copy of the demo data instead.
-Future<Widget> createApp({bool inMemory = kIsWeb}) async {
+// useSupabase is false only in the unit tests (no server there).
+Future<Widget> createApp({
+  bool inMemory = kIsWeb,
+  bool useSupabase = true,
+}) async {
   final ProfileRepository profileRepository;
   final MedicineRepository medicineRepository;
   final CheckInRepository checkInRepository;
@@ -57,10 +65,26 @@ Future<Widget> createApp({bool inMemory = kIsWeb}) async {
   final checkInCubit = CheckInCubit(checkInRepository, profilesCubit);
   await Future.wait([medicinesCubit.load(), checkInCubit.load()]);
 
-  final doctorRepository = DoctorRepository();
-  final doctorsCubit = DoctorsCubit(doctorRepository);
-  final authCubit = AuthCubit(AuthRepository(doctorRepository));
-  await doctorsCubit.load();
+  // Backend for the teleconsultation only. Supabase.initialize just reads
+  // the saved session, it does not need internet.
+  final DoctorRepository doctorRepository;
+  final AuthRepository authRepository;
+  if (useSupabase) {
+    await Supabase.initialize(
+      url: supabaseUrl,
+      publishableKey: supabasePublishableKey,
+    );
+    doctorRepository = SupabaseDoctorRepository();
+    authRepository = SupabaseAuthRepository();
+  } else {
+    doctorRepository = MemoryDoctorRepository();
+    authRepository = MemoryAuthRepository();
+  }
+  final authCubit = AuthCubit(authRepository);
+  final doctorsCubit = DoctorsCubit(doctorRepository, authCubit);
+  // Not awaited: without internet the app still opens and the medicine
+  // features work, only the doctor screens show "can't reach the service".
+  unawaited(authCubit.connect());
 
   return MultiBlocProvider(
     providers: [
