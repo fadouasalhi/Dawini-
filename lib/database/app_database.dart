@@ -1,8 +1,12 @@
 // The local sqflite database. Health data (profiles, medicines, doses,
 // check-ins) only lives here, on the phone.
 
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../data/dummy_data.dart';
 
@@ -11,14 +15,32 @@ class AppDatabase {
   // Raise this and add an onUpgrade step when a table changes.
   static const _version = 1;
 
+  // Only the tests pass a path (a temporary file).
+  final String? path;
+
+  AppDatabase({this.path});
+
   Database? _db;
+  static bool _ffiReady = false; // desktop setup is done only once
 
   Future<Database> get database async => _db ??= await _open();
 
+  Future<void> close() async {
+    await _db?.close();
+    _db = null;
+  }
+
   Future<Database> _open() async {
-    final path = join(await getDatabasesPath(), _fileName);
+    // sqflite only has native code for Android/iOS/macOS. On Windows and Linux
+    // (handy to test without an emulator) the ffi version does the same job.
+    if (!kIsWeb && (Platform.isWindows || Platform.isLinux) && !_ffiReady) {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      _ffiReady = true;
+    }
+    final dbPath = path ?? join(await getDatabasesPath(), _fileName);
     final db = await openDatabase(
-      path,
+      dbPath,
       version: _version,
       // Needed so deleting a medicine also deletes its dose logs.
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),

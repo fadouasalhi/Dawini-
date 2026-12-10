@@ -134,7 +134,11 @@ class SqliteMedicineRepository implements MedicineRepository {
   }
 
   static Future<Directory> photosDirectory() async {
-    final docs = await getApplicationDocumentsDirectory();
+    // On the phone this is the app's private documents folder. On desktop we
+    // use the app support folder so photos do not land in the user's Documents.
+    final docs = Platform.isAndroid || Platform.isIOS
+        ? await getApplicationDocumentsDirectory()
+        : await getApplicationSupportDirectory();
     final dir = Directory(join(docs.path, 'medicine_photos'));
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
