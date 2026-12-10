@@ -343,6 +343,7 @@ class _NextDoseCard extends StatelessWidget {
           children: [
             MedicineImage(
               photoBytes: medicine.photoBytes,
+              photoPath: medicine.photoPath,
               photoAsset: medicine.photoAsset ?? 'assets/images/pills.jpg',
               height: 155,
               width: double.infinity,

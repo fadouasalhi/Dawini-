@@ -1,11 +1,14 @@
-// Reusable widget that displays a medicine photo from bytes or asset fallback.
+// Reusable widget that displays a medicine photo: freshly picked bytes,
+// then the saved file, then the asset fallback.
 
-import 'dart:typed_data';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class MedicineImage extends StatelessWidget {
   final Uint8List? photoBytes;
+  final String? photoPath;
   final String? photoAsset;
   final double? width;
   final double? height;
@@ -15,6 +18,7 @@ class MedicineImage extends StatelessWidget {
   const MedicineImage({
     super.key,
     this.photoBytes,
+    this.photoPath,
     this.photoAsset,
     this.width,
     this.height,
@@ -34,6 +38,17 @@ class MedicineImage extends StatelessWidget {
     if (photoBytes != null && photoBytes!.isNotEmpty) {
       return Image.memory(
         photoBytes!,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (context, error, stackTrace) => _fallbackIcon(),
+      );
+    }
+    // Files are not available in the browser, the asset is used there.
+    final path = photoPath;
+    if (!kIsWeb && path != null && path.isNotEmpty) {
+      return Image.file(
+        File(path),
         width: width,
         height: height,
         fit: fit,

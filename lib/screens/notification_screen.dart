@@ -170,6 +170,7 @@ class NotificationScreen extends StatelessWidget {
                             children: [
                               MedicineImage(
                                 photoBytes: medicine.photoBytes,
+                                photoPath: medicine.photoPath,
                                 photoAsset: medicine.photoAsset ??
                                     'assets/images/pills.jpg',
                                 width: 72,

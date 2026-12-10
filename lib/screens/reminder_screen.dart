@@ -106,6 +106,7 @@ class ReminderScreen extends StatelessWidget {
                   ),
                   child: MedicineImage(
                     photoBytes: medicine.photoBytes,
+                    photoPath: medicine.photoPath,
                     photoAsset:
                         medicine.photoAsset ?? 'assets/images/pills.jpg',
                     width: 250,
