@@ -2,11 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/doctors/doctors_cubit.dart';
+import '../cubits/doctors/doctors_state.dart';
 import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 
@@ -38,7 +40,7 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
   void _send() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    context.read<AppState>().sendMessage(
+    context.read<DoctorsCubit>().sendMessage(
           widget.consultationId,
           text,
           widget.asDoctor ? SenderRole.doctor : SenderRole.patient,
@@ -57,10 +59,16 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final consultation = state.consultations
-        .where((c) => c.id == widget.consultationId)
-        .firstOrNull;
+    return BlocBuilder<DoctorsCubit, DoctorsState>(
+      builder: (context, state) => BlocBuilder<ProfilesCubit, ProfilesState>(
+        builder: (context, profiles) => _buildPage(context, state, profiles),
+      ),
+    );
+  }
+
+  Widget _buildPage(
+      BuildContext context, DoctorsState state, ProfilesState profiles) {
+    final consultation = state.consultationById(widget.consultationId);
 
     if (consultation == null) {
       return Scaffold(
@@ -69,12 +77,8 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
       );
     }
 
-    final doctor =
-        state.doctors.where((d) => d.id == consultation.doctorId).firstOrNull;
-    final patient = context
-        .read<ProfilesCubit>()
-        .state
-        .profileById(consultation.patientProfileId);
+    final doctor = state.doctorById(consultation.doctorId);
+    final patient = profiles.profileById(consultation.patientProfileId);
 
     final headerName = widget.asDoctor
         ? (patient?.name ?? 'Patient')
@@ -119,7 +123,7 @@ class _ConsultationChatScreenState extends State<ConsultationChatScreen> {
           if (!isClosed)
             TextButton(
               onPressed: () =>
-                  context.read<AppState>().closeConsultation(consultation.id),
+                  context.read<DoctorsCubit>().closeConsultation(consultation.id),
               style: TextButton.styleFrom(foregroundColor: AppColors.red),
               child: Text(context.tr('tele_close_consult')),
             ),

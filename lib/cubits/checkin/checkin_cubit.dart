@@ -1,7 +1,9 @@
 // Saves the daily check-in. Follows the active profile like MedicinesCubit.
 
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../models/check_in.dart';
 import '../../repositories/checkin_repository.dart';
 import '../profiles/profiles_cubit.dart';
@@ -12,7 +14,7 @@ class CheckInCubit extends Cubit<CheckInState> {
   late final StreamSubscription _profileSub;
 
   CheckInCubit(this._repository, ProfilesCubit profilesCubit)
-      : super(CheckInState(profileId: profilesCubit.state.activeProfile.id)) {
+    : super(CheckInState(profileId: profilesCubit.state.activeProfile.id)) {
     _profileSub = profilesCubit.stream.listen((profiles) {
       final id = profiles.activeProfile.id;
       if (id != state.profileId) emit(state.copyWith(profileId: id));

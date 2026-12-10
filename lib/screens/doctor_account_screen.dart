@@ -1,9 +1,10 @@
 // screens\doctor_account_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/auth/auth_cubit.dart';
+import '../cubits/doctors/doctors_cubit.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
@@ -26,7 +27,9 @@ class _DoctorAccountScreenState extends State<DoctorAccountScreen> {
   @override
   void initState() {
     super.initState();
-    final doc = context.read<AppState>().currentDoctor;
+    // Read once to fill the form, the screen edits its own copy.
+    final doctorId = context.read<AuthCubit>().state.doctorId;
+    final doc = context.read<DoctorsCubit>().state.doctorById(doctorId);
     _specialtyCtrl = TextEditingController(text: doc?.specialty ?? '');
     _bioCtrl = TextEditingController(text: doc?.bio ?? '');
     _priceCtrl = TextEditingController(
@@ -53,7 +56,10 @@ class _DoctorAccountScreenState extends State<DoctorAccountScreen> {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    context.read<AppState>().updateDoctorProfile(
+    final doctorId = context.read<AuthCubit>().state.doctorId;
+    if (doctorId == null) return;
+    context.read<DoctorsCubit>().updateDoctorProfile(
+          doctorId,
           specialty: _specialtyCtrl.text.trim(),
           bio: _bioCtrl.text.trim(),
           consultationPrice: price,
@@ -67,7 +73,7 @@ class _DoctorAccountScreenState extends State<DoctorAccountScreen> {
   }
 
   void _logout() {
-    context.read<AppState>().logoutDoctor();
+    context.read<AuthCubit>().logoutDoctor();
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LanguageScreen()),

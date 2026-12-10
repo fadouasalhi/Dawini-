@@ -1,6 +1,7 @@
 // Check-ins of all profiles. The getters only look at the active profile.
 
 import 'package:equatable/equatable.dart';
+
 import '../../models/check_in.dart';
 
 class CheckInState extends Equatable {
