@@ -29,21 +29,6 @@ extension DoseStatusLabel on DoseStatus {
         return 'Pending';
     }
   }
-
-  String get emoji {
-    switch (this) {
-      case DoseStatus.taken:
-        return '✅';
-      case DoseStatus.late:
-        return '⏰';
-      case DoseStatus.missed:
-        return '❌';
-      case DoseStatus.skipped:
-        return '⏭️';
-      case DoseStatus.pending:
-        return '🕐';
-    }
-  }
 }
 
 class DoseLog {

@@ -362,7 +362,7 @@ String _translate(String key, String locale, {Map<String, String>? args}) {
 extension AppLocalizations on BuildContext {
   // The locale comes from SettingsCubit. We also call Localizations.maybeLocaleOf
   // so the widget registers on it and rebuilds when MaterialApp switches language
-  // (this is what context.watch<AppState>() used to do for us).
+  // (so every screen that shows text follows the language switch).
   String _languageCode() {
     Localizations.maybeLocaleOf(this);
     return read<SettingsCubit>().state.locale.languageCode;

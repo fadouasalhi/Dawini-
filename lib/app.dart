@@ -3,11 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'cubits/profiles/profiles_cubit.dart';
-import 'cubits/profiles/profiles_state.dart';
 import 'cubits/settings/settings_cubit.dart';
 import 'cubits/settings/settings_state.dart';
-import 'providers/app_state.dart';
 import 'theme/app_theme.dart';
 import 'screens/language_screen.dart';
 
@@ -16,18 +13,7 @@ class DawiniApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // When the user picks another profile, tell the parts that still live in
-    // AppState (consultations) so they use the right person.
-    return BlocListener<ProfilesCubit, ProfilesState>(
-      listenWhen: (prev, curr) => prev.activeProfile != curr.activeProfile,
-      listener: (context, profiles) =>
-          context.read<AppState>().setActiveProfile(profiles.activeProfile),
-      child: _buildApp(),
-    );
-  }
-
-  // Rebuild the whole app when the language or text size changes.
-  Widget _buildApp() {
+    // Rebuild the whole app when the language or text size changes.
     return BlocBuilder<SettingsCubit, SettingsState>(
       builder: (context, settings) {
         return MaterialApp(
