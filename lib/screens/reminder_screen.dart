@@ -2,13 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/medicines/medicines_cubit.dart';
 import '../cubits/profiles/profiles_cubit.dart';
 import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
 import '../models/profile.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/medicine_image.dart';
 
@@ -174,7 +174,7 @@ class ReminderScreen extends StatelessWidget {
 
               ElevatedButton.icon(
                 onPressed: () {
-                  context.read<AppState>().markDoseTaken(
+                  context.read<MedicinesCubit>().markDoseTaken(
                         medicineId: medicine.id,
                         scheduledTime: scheduledTime,
                         date: doseDate,
@@ -205,7 +205,7 @@ class ReminderScreen extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        context.read<AppState>().skipDose(
+                        context.read<MedicinesCubit>().skipDose(
                               medicineId: medicine.id,
                               scheduledTime: scheduledTime,
                               date: doseDate,

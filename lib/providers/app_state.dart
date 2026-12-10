@@ -3,8 +3,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/profile.dart';
-import '../models/medicine.dart';
-import '../models/dose_log.dart';
 import '../models/check_in.dart';
 import '../models/doctor.dart';
 import '../models/chat_message.dart';
@@ -14,10 +12,6 @@ import '../data/dummy_data.dart';
 enum AppUserRole { patient, doctor }
 
 class AppState extends ChangeNotifier {
-
-  final List<Medicine> _medicines = List.from(seedMedicines);
-
-  final List<DoseLog> _doseLogs = List.from(seedDoseLogs);
 
   final List<CheckIn> _checkIns = List.from(seedCheckIns);
 
@@ -32,21 +26,11 @@ class AppState extends ChangeNotifier {
 
   AppState(this._activeProfile);
 
-  List<Medicine> get medicines  => List.unmodifiable(_medicines);
-  List<DoseLog>  get doseLogs   => List.unmodifiable(_doseLogs);
   List<CheckIn>  get checkIns   => List.unmodifiable(_checkIns);
   AppUserRole    get role       => _role;
   Doctor?        get currentDoctor => _currentDoctor;
   List<Doctor>   get doctors    => List.unmodifiable(_doctors);
   List<Consultation> get consultations => List.unmodifiable(_consultations);
-
-  List<Medicine> get activeMedicines =>
-      _medicines.where((m) => m.profileId == _activeProfile.id).toList();
-
-  List<DoseLog> get activeDoseLogs {
-    final ids = activeMedicines.map((m) => m.id).toSet();
-    return _doseLogs.where((l) => ids.contains(l.medicineId)).toList();
-  }
 
   List<CheckIn> get activeCheckIns =>
       _checkIns.where((c) => c.profileId == _activeProfile.id).toList();
@@ -54,102 +38,6 @@ class AppState extends ChangeNotifier {
   void setActiveProfile(Profile profile) {
     _activeProfile = profile;
     notifyListeners();
-  }
-
-  void addMedicine(Medicine medicine) {
-    _medicines.add(medicine);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    // weekday in Dart is 1 (Mon) .. 7 (Sun), index 0 .. 6
-    if (medicine.weekdays[today.weekday - 1]) {
-      for (final t in medicine.times) {
-        _doseLogs.add(DoseLog(
-          medicineId: medicine.id,
-          scheduledTime: t,
-          status: DoseStatus.pending,
-          date: today,
-        ));
-      }
-    }
-    notifyListeners();
-  }
-
-  void updateMedicine(Medicine updated) {
-    final idx = _medicines.indexWhere((m) => m.id == updated.id);
-    if (idx != -1) {
-      _medicines[idx] = updated;
-      notifyListeners();
-    }
-  }
-
-  void deleteMedicine(String medicineId) {
-    _medicines.removeWhere((m) => m.id == medicineId);
-    _doseLogs.removeWhere((l) => l.medicineId == medicineId);
-    notifyListeners();
-  }
-
-  void markDoseTaken({
-    required String medicineId,
-    required TimeOfDay scheduledTime,
-    required DateTime date,
-  }) {
-    final log = _findOrCreateLog(
-      medicineId: medicineId,
-      scheduledTime: scheduledTime,
-      date: date,
-    );
-    log.status = DoseStatus.taken;
-
-    final idx = _medicines.indexWhere((m) => m.id == medicineId);
-    if (idx != -1) {
-      final med = _medicines[idx];
-      if (med.pillsLeft > 0) {
-        final nextLeft = (med.pillsLeft - med.pillsPerDose).clamp(0, med.pillsLeft);
-        _medicines[idx] = med.copyWith(pillsLeft: nextLeft);
-      }
-    }
-
-    notifyListeners();
-  }
-
-  void skipDose({
-    required String medicineId,
-    required TimeOfDay scheduledTime,
-    required DateTime date,
-  }) {
-    final log = _findOrCreateLog(
-      medicineId: medicineId,
-      scheduledTime: scheduledTime,
-      date: date,
-    );
-    log.status = DoseStatus.skipped;
-    notifyListeners();
-  }
-
-  DoseLog _findOrCreateLog({
-    required String medicineId,
-    required TimeOfDay scheduledTime,
-    required DateTime date,
-  }) {
-    final existing = _doseLogs.where((l) {
-      return l.medicineId == medicineId &&
-          l.scheduledTime.hour == scheduledTime.hour &&
-          l.scheduledTime.minute == scheduledTime.minute &&
-          l.date.year == date.year &&
-          l.date.month == date.month &&
-          l.date.day == date.day;
-    }).firstOrNull;
-
-    if (existing != null) return existing;
-
-    final newLog = DoseLog(
-      medicineId: medicineId,
-      scheduledTime: scheduledTime,
-      status: DoseStatus.pending,
-      date: date,
-    );
-    _doseLogs.add(newLog);
-    return newLog;
   }
 
   void addCheckIn(CheckIn checkIn) {
@@ -163,123 +51,6 @@ class AppState extends ChangeNotifier {
     _checkIns.add(checkIn);
     _checkIns.sort((a, b) => b.date.compareTo(a.date));
     notifyListeners();
-  }
-
-  List<DoseLog> get todayPendingLogs {
-    final today = DateTime.now();
-    return activeDoseLogs
-        .where(
-          (l) =>
-              l.status == DoseStatus.pending &&
-              l.date.year == today.year &&
-              l.date.month == today.month &&
-              l.date.day == today.day,
-        )
-        .toList();
-  }
-
-  List<DoseLog> get todayDoses {
-    final today = DateTime.now();
-    final list = activeDoseLogs
-        .where(
-          (l) =>
-              l.date.year == today.year &&
-              l.date.month == today.month &&
-              l.date.day == today.day,
-        )
-        .toList();
-    list.sort((a, b) {
-      final aMins = a.scheduledTime.hour * 60 + a.scheduledTime.minute;
-      final bMins = b.scheduledTime.hour * 60 + b.scheduledTime.minute;
-      return aMins.compareTo(bMins);
-    });
-    return list;
-  }
-
-  DoseLog? get nextPendingDose {
-    final pending = todayDoses
-        .where((l) => l.status == DoseStatus.pending)
-        .toList();
-    return pending.isEmpty ? null : pending.first;
-  }
-
-  int get todayTakenCount => todayDoses
-      .where((l) => l.status == DoseStatus.taken || l.status == DoseStatus.late)
-      .length;
-
-  List<Medicine> lowStockMedicines({int threshold = 10}) =>
-      activeMedicines.where((m) => m.pillsLeft <= threshold).toList();
-
-  List<({DateTime date, int taken, int missed, int total})> last7DaysStatus(
-      String medicineId) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final result = <({DateTime date, int taken, int missed, int total})>[];
-
-    for (int offset = 6; offset >= 0; offset--) {
-      final day = today.subtract(Duration(days: offset));
-      final logs = _doseLogs.where((l) => l.matches(medicineId, day)).toList();
-      final taken = logs
-          .where(
-              (l) => l.status == DoseStatus.taken || l.status == DoseStatus.late)
-          .length;
-      final missed = logs.where((l) => l.status == DoseStatus.missed).length;
-      result.add((date: day, taken: taken, missed: missed, total: logs.length));
-    }
-    return result;
-  }
-
-  List<Medicine> expiringSoon({int days = 14}) =>
-      activeMedicines.where((m) => m.expiresWithin(days)).toList();
-
-  double adherencePercent({int days = 30}) {
-    final cutoff = DateTime.now().subtract(Duration(days: days));
-    final relevant = activeDoseLogs
-        .where((l) => l.date.isAfter(cutoff) && l.status != DoseStatus.pending)
-        .toList();
-    if (relevant.isEmpty) return 0;
-    final good = relevant
-        .where((l) =>
-            l.status == DoseStatus.taken || l.status == DoseStatus.late)
-        .length;
-    return good / relevant.length * 100;
-  }
-
-  ({int taken, int total}) doseStatsForPeriod(int days) {
-    final cutoff = DateTime.now().subtract(Duration(days: days));
-    final relevant = activeDoseLogs
-        .where((l) => l.date.isAfter(cutoff) && l.status != DoseStatus.pending)
-        .toList();
-    final taken = relevant
-        .where(
-            (l) => l.status == DoseStatus.taken || l.status == DoseStatus.late)
-        .length;
-    return (taken: taken, total: relevant.length);
-  }
-
-  List<({DateTime date, DoseStatus? status})> dailyStatusForPeriod(int days) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final result = <({DateTime date, DoseStatus? status})>[];
-
-    for (int offset = days - 1; offset >= 0; offset--) {
-      final day = today.subtract(Duration(days: offset));
-      final logs = activeDoseLogs.where((l) =>
-          l.date.year == day.year &&
-          l.date.month == day.month &&
-          l.date.day == day.day &&
-          l.status != DoseStatus.pending);
-      DoseStatus? dayStatus;
-      if (logs.any((l) => l.status == DoseStatus.missed)) {
-        dayStatus = DoseStatus.missed;
-      } else if (logs.any((l) => l.status == DoseStatus.late)) {
-        dayStatus = DoseStatus.late;
-      } else if (logs.any((l) => l.status == DoseStatus.taken)) {
-        dayStatus = DoseStatus.taken;
-      }
-      result.add((date: day, status: dayStatus));
-    }
-    return result;
   }
 
   List<CheckIn> checkInsForPeriod(int days) {

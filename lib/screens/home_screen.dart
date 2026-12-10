@@ -2,13 +2,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/medicines/medicines_cubit.dart';
+import '../cubits/medicines/medicines_state.dart';
 import '../cubits/profiles/profiles_cubit.dart';
 import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
 import '../models/profile.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dose_tile.dart';
 import '../widgets/medicine_image.dart';
@@ -28,12 +29,15 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
       selector: (profiles) => profiles.activeProfile,
-      builder: (context, profile) => _buildPage(context, profile),
+      builder: (context, profile) =>
+          BlocBuilder<MedicinesCubit, MedicinesState>(
+        builder: (context, state) => _buildPage(context, profile, state),
+      ),
     );
   }
 
-  Widget _buildPage(BuildContext context, Profile profile) {
-    final state = context.watch<AppState>();
+  Widget _buildPage(
+      BuildContext context, Profile profile, MedicinesState state) {
     final medicines = state.activeMedicines;
     final todayDoses = state.todayDoses;
     final nextDose = state.nextPendingDose;
@@ -184,12 +188,12 @@ class HomeScreen extends StatelessWidget {
                               scheduledTime: log.scheduledTime,
                               status: log.status,
                               onTake: () =>
-                                  context.read<AppState>().markDoseTaken(
+                                  context.read<MedicinesCubit>().markDoseTaken(
                                         medicineId: med.id,
                                         scheduledTime: log.scheduledTime,
                                         date: log.date,
                                       ),
-                              onSkip: () => context.read<AppState>().skipDose(
+                              onSkip: () => context.read<MedicinesCubit>().skipDose(
                                     medicineId: med.id,
                                     scheduledTime: log.scheduledTime,
                                     date: log.date,

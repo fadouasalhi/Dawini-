@@ -3,31 +3,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'cubits/medicines/medicines_cubit.dart';
 import 'cubits/profiles/profiles_cubit.dart';
 import 'cubits/settings/settings_cubit.dart';
 import 'providers/app_state.dart';
+import 'repositories/medicine_repository.dart';
 import 'repositories/profile_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(await createApp());
+}
 
-  // Load before runApp so the first frame already has the right language.
+// Builds every Cubit and loads its data before the first frame.
+// The smoke test uses this too, so both start the app the same way.
+Future<Widget> createApp() async {
   final settingsCubit = SettingsCubit(SettingsRepository());
   final profilesCubit = ProfilesCubit(ProfileRepository());
   await Future.wait([settingsCubit.load(), profilesCubit.load()]);
 
-  runApp(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: settingsCubit),
-        BlocProvider.value(value: profilesCubit),
-      ],
-      child: ChangeNotifierProvider(
-        create: (_) => AppState(profilesCubit.state.activeProfile),
-        child: const DawiniApp(),
-      ),
+  // Created after profiles are loaded so it starts on the right profile.
+  final medicinesCubit = MedicinesCubit(MedicineRepository(), profilesCubit);
+  await medicinesCubit.load();
+
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider.value(value: settingsCubit),
+      BlocProvider.value(value: profilesCubit),
+      BlocProvider.value(value: medicinesCubit),
+    ],
+    child: ChangeNotifierProvider(
+      create: (_) => AppState(profilesCubit.state.activeProfile),
+      child: const DawiniApp(),
     ),
   );
 }

@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/medicines/medicines_cubit.dart';
+import '../cubits/medicines/medicines_state.dart';
 import '../cubits/profiles/profiles_cubit.dart';
 import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
@@ -33,16 +35,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
       selector: (profiles) => profiles.activeProfile,
-      builder: (context, profile) => _buildPage(context, profile),
+      builder: (context, profile) =>
+          BlocBuilder<MedicinesCubit, MedicinesState>(
+        builder: (context, state) => _buildPage(context, profile, state),
+      ),
     );
   }
 
-  Widget _buildPage(BuildContext context, Profile profile) {
-    final state = context.watch<AppState>();
+  Widget _buildPage(
+      BuildContext context, Profile profile, MedicinesState state) {
     final locale = context.langCode;
     final stats = state.doseStatsForPeriod(_selectedDays);
     final calendarDays = state.dailyStatusForPeriod(_selectedDays);
-    final checkIns = state.checkInsForPeriod(_selectedDays);
+    final checkIns =
+        context.watch<AppState>().checkInsForPeriod(_selectedDays);
 
     final now = DateTime.now();
     final start = now.subtract(Duration(days: _selectedDays - 1));
