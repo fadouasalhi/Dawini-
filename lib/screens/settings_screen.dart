@@ -2,6 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/checkin/checkin_cubit.dart';
+import '../cubits/medicines/medicines_cubit.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../cubits/settings/settings_cubit.dart';
 import '../cubits/settings/settings_state.dart';
 import '../l10n/strings.dart';
@@ -147,6 +150,31 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+
+              OutlinedButton.icon(
+                onPressed: () => _confirmReset(context),
+                icon: const Icon(Icons.restart_alt_rounded),
+                label: Text(
+                  context.tr('settings_reset_btn'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.red,
+                  side: const BorderSide(
+                    color: AppColors.deleteBorder,
+                    width: 1.5,
+                  ),
+                  minimumSize: const Size.fromHeight(54),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+              ),
               const SizedBox(height: 12),
             ],
           ),
@@ -154,6 +182,42 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// Used before recording a demo: back to the seed data, then reload the
+// Cubits so every screen shows it straight away.
+Future<void> _confirmReset(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogCtx) => AlertDialog(
+      title: Text(context.tr('settings_reset_title')),
+      content: Text(context.tr('settings_reset_msg')),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogCtx, false),
+          child: Text(context.tr('cancel')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogCtx, true),
+          style: TextButton.styleFrom(foregroundColor: AppColors.red),
+          child: Text(context.tr('settings_reset_confirm')),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+
+  final settings = context.read<SettingsCubit>();
+  final profiles = context.read<ProfilesCubit>();
+  final medicines = context.read<MedicinesCubit>();
+  final checkIns = context.read<CheckInCubit>();
+  final messenger = ScaffoldMessenger.of(context);
+  final doneText = context.tr('settings_reset_done');
+
+  await settings.resetDemoData();
+  await profiles.load();
+  await Future.wait([medicines.load(), checkIns.load()]);
+  messenger.showSnackBar(SnackBar(content: Text(doneText)));
 }
 
 class _LanguageButton extends StatelessWidget {
