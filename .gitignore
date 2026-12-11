@@ -29,3 +29,6 @@ doc/api/
 # Supabase keys and Firebase config stay on each developer's machine
 lib/config/supabase_config.dart
 android/app/google-services.json
+# Firebase admin key: only goes in Supabase > Edge Functions > Secrets
+*firebase-adminsdk*.json
+*service-account*.json

@@ -18,11 +18,16 @@ import 'data/memory_store.dart';
 import 'database/app_database.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/demo_data_repository.dart';
+import 'repositories/device_token_repository.dart';
+import 'repositories/drug_info_repository.dart';
 import 'repositories/checkin_repository.dart';
 import 'repositories/doctor_repository.dart';
 import 'repositories/medicine_repository.dart';
 import 'repositories/profile_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'services/push_notifications.dart';
+import 'services/reminder_coordinator.dart';
+import 'services/reminder_notifications.dart';
 import 'app.dart';
 
 Future<void> main() async {
@@ -34,9 +39,13 @@ Future<void> main() async {
 // sqflite does not run in the browser, so on Chrome (and in the unit tests)
 // the same repositories work on an in-memory copy of the demo data instead.
 // useSupabase is false only in the unit tests (no server there).
+// Phone reminders only exist on Android and iOS.
 Future<Widget> createApp({
   bool inMemory = kIsWeb,
   bool useSupabase = true,
+  ReminderNotifications? reminders,
+  PushNotifications? push,
+  DrugInfoRepository? drugInfo,
 }) async {
   final ProfileRepository profileRepository;
   final MedicineRepository medicineRepository;
@@ -86,15 +95,58 @@ Future<Widget> createApp({
   // features work, only the doctor screens show "can't reach the service".
   unawaited(authCubit.connect());
 
-  return MultiBlocProvider(
+  final notifications = reminders ?? _platformReminders();
+  await notifications.init();
+  ReminderCoordinator(
+    notifications,
+    medicinesCubit,
+    profilesCubit,
+    settingsCubit,
+    appNavigatorKey,
+  ).start();
+
+  // Firebase is only for push (FCM). It needs Supabase for saving the token,
+  // and google-services.json, which only exists for Android.
+  final pushNotifications =
+      push ??
+      (useSupabase && _isPhone()
+          ? FirebasePushNotifications(
+              SupabaseDeviceTokenRepository(),
+              (title, body) => notifications.showNow(title, body),
+            )
+          : NoPushNotifications());
+  unawaited(pushNotifications.init());
+  // Save the token for the patient, and again if a doctor logs in.
+  pushNotifications.userChanged(authCubit.state.userId);
+  authCubit.stream
+      .map((s) => s.userId)
+      .distinct()
+      .listen(pushNotifications.userChanged);
+
+  return MultiRepositoryProvider(
     providers: [
-      BlocProvider.value(value: settingsCubit),
-      BlocProvider.value(value: profilesCubit),
-      BlocProvider.value(value: medicinesCubit),
-      BlocProvider.value(value: checkInCubit),
-      BlocProvider.value(value: doctorsCubit),
-      BlocProvider.value(value: authCubit),
+      RepositoryProvider<DrugInfoRepository>.value(
+        value: drugInfo ?? OpenFdaDrugInfoRepository(),
+      ),
     ],
-    child: const DawiniApp(),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: settingsCubit),
+        BlocProvider.value(value: profilesCubit),
+        BlocProvider.value(value: medicinesCubit),
+        BlocProvider.value(value: checkInCubit),
+        BlocProvider.value(value: doctorsCubit),
+        BlocProvider.value(value: authCubit),
+      ],
+      child: const DawiniApp(),
+    ),
   );
 }
+
+bool _isPhone() =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
+
+ReminderNotifications _platformReminders() =>
+    _isPhone() ? LocalReminderNotifications() : NoReminderNotifications();

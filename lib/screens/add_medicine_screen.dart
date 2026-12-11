@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/drug_search/drug_search_cubit.dart';
+import '../cubits/drug_search/drug_search_state.dart';
 import '../cubits/medicines/medicines_cubit.dart';
 import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
+import '../repositories/drug_info_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/medicine_image.dart';
 import '../widgets/primary_button.dart';
@@ -28,6 +31,8 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   late final TextEditingController _doseController;
   late final TextEditingController _noteController;
   late final TextEditingController _pillsLeftController;
+  // openFDA name suggestions, only for this screen.
+  late final DrugSearchCubit _drugSearch;
 
   late int _pillsPerDose;
   late List<TimeOfDay> _times;
@@ -49,6 +54,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     super.initState();
     final med = widget.existingMedicine;
     _nameController = TextEditingController(text: med?.name ?? '');
+    _drugSearch = DrugSearchCubit(context.read<DrugInfoRepository>());
     _doseController = TextEditingController(text: med?.dose ?? '');
     _noteController = TextEditingController(text: med?.pharmacistNote ?? '');
     _pillsLeftController =
@@ -137,8 +143,19 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     );
   }
 
+  // Fills the name, and the dose too if the user has not written one yet.
+  void _pickSuggestion(DrugSuggestion s) {
+    _nameController.text = s.name;
+    if (_doseController.text.trim().isEmpty && s.strength.isNotEmpty) {
+      _doseController.text = s.strength;
+    }
+    _drugSearch.clear();
+    FocusScope.of(context).unfocus();
+  }
+
   @override
   void dispose() {
+    _drugSearch.close();
     _nameController.dispose();
     _doseController.dispose();
     _noteController.dispose();
@@ -285,9 +302,17 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                   controller: _nameController,
                   style: AppTextStyles.inputText,
                   decoration: InputDecoration(hintText: context.tr('med_name')),
+                  onChanged: _drugSearch.queryChanged,
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? context.tr('add_med_name_err')
                       : null,
+                ),
+                BlocBuilder<DrugSearchCubit, DrugSearchState>(
+                  bloc: _drugSearch,
+                  builder: (context, search) => _DrugSuggestions(
+                    search: search,
+                    onPick: _pickSuggestion,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -441,6 +466,105 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     final minute = t.minute.toString().padLeft(2, '0');
     final period = t.period == DayPeriod.am ? 'AM' : 'PM';
     return '$hour:$minute $period';
+  }
+}
+
+class _DrugSuggestions extends StatelessWidget {
+  final DrugSearchState search;
+  final ValueChanged<DrugSuggestion> onPick;
+
+  const _DrugSuggestions({required this.search, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) {
+    switch (search.status) {
+      case DrugSearchStatus.idle:
+        return const SizedBox.shrink();
+      case DrugSearchStatus.loading:
+        return _hint(context.tr('add_med_suggest_loading'), loading: true);
+      case DrugSearchStatus.failed:
+        return _hint(context.tr('add_med_suggest_offline'));
+      case DrugSearchStatus.done:
+        if (search.suggestions.isEmpty) return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final s in search.suggestions)
+            InkWell(
+              onTap: () => onPick(s),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.name,
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (s.genericName.isNotEmpty || s.strength.isNotEmpty)
+                      Text(
+                        [
+                          if (s.genericName.isNotEmpty &&
+                              s.genericName != s.name)
+                            s.genericName,
+                          if (s.strength.isNotEmpty) s.strength,
+                        ].join(' · '),
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.muted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+            child: Text(
+              context.tr('add_med_suggest_source'),
+              style: AppTextStyles.caption.copyWith(color: AppColors.muted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hint(String text, {bool loading = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          if (loading) ...[
+            const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyles.caption.copyWith(color: AppColors.muted),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

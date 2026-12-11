@@ -38,7 +38,7 @@ const Map<String, Map<String, String>> _strings = {
   'welcome_take_meds_sub': {'en': 'Remind me about my own doses', 'ar': 'ذكّرني بمواعيد جرعاتي'},
   'welcome_care_someone': {'en': 'I care for someone', 'ar': 'أرعى شخصاً آخر'},
   'welcome_care_someone_sub': {'en': 'Help a family member stay on track', 'ar': 'ساعد أحد أفراد العائلة على الالتزام'},
-  'welcome_privacy_note': {'en': 'Your medicine records stay on your phone unless you choose to consult a doctor. No password needed.', 'ar': 'تبقى سجلات أدويتك على هاتفك ما لم تختر استشارة طبيب. لا حاجة لكلمة مرور.'},
+  'welcome_privacy_note': {'en': 'Your medicine and health records stay on your phone. Only doctor consultation messages are stored online, with your consent. No password needed.', 'ar': 'تبقى سجلات أدويتك وصحتك على هاتفك. تُحفظ رسائل الاستشارة مع الطبيب فقط عبر الإنترنت، وبموافقتك. لا حاجة لكلمة مرور.'},
 
   'care_title':          {'en': 'Who are you caring for?', 'ar': 'عمّن تهتم؟'},
   'care_add_name':       {'en': 'Full name', 'ar': 'الاسم الكامل'},
@@ -146,7 +146,7 @@ const Map<String, Map<String, String>> _strings = {
   'settings_preview_label': {'en': 'Preview', 'ar': 'معاينة'},
   'settings_preview_text': {'en': 'Take 1 tablet now', 'ar': 'تناول حبة واحدة الآن'},
   'settings_privacy_title': {'en': 'Your records stay on this phone.', 'ar': 'تبقى سجلاتك على هذا الهاتف.'},
-  'settings_privacy_body': {'en': 'Dawini stores your medicine and check-in records on this phone. Messages are shared only if you start a doctor consultation.', 'ar': 'يحفظ دواءِني سجلات أدويتك وحالتك على هذا الهاتف. تُشارك الرسائل فقط إذا بدأت استشارة مع طبيب.'},
+  'settings_privacy_body': {'en': 'Your medicines, doses and check-ins stay on this phone. Only doctor consultation messages are stored online, and only after you agree to start a consultation.', 'ar': 'تبقى أدويتك وجرعاتك وحالتك اليومية على هذا الهاتف. تُحفظ رسائل الاستشارة مع الطبيب فقط عبر الإنترنت، وذلك بعد موافقتك على بدء الاستشارة.'},
   'settings_important_title': {'en': 'Not medical advice.', 'ar': 'ليس استشارة طبية.'},
   'settings_important_body': {'en': 'Dawini stores your records and reminds you. It does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
   'settings_reset_btn':  {'en': 'Reset demo data', 'ar': 'إعادة البيانات التجريبية'},
@@ -199,6 +199,9 @@ const Map<String, Map<String, String>> _strings = {
   'add_med_dose_err':    {'en': 'Please enter the dose', 'ar': 'يرجى إدخال الجرعة'},
   'add_med_times_err':   {'en': 'Please add at least one time', 'ar': 'يرجى إضافة وقت واحد على الأقل'},
   'add_med_pills_err':   {'en': 'Please enter a valid number of pills', 'ar': 'يرجى إدخال عدد صحيح للحبوب'},
+  'add_med_suggest_loading': {'en': 'Looking for matching medicines…', 'ar': 'جارٍ البحث عن أدوية مطابقة…'},
+  'add_med_suggest_offline': {'en': 'No internet: suggestions are off, you can still type the name.', 'ar': 'لا يوجد إنترنت: الاقتراحات غير متاحة، يمكنك كتابة الاسم بنفسك.'},
+  'add_med_suggest_source': {'en': 'Suggestions from openFDA (US). Check with your pharmacist.', 'ar': 'اقتراحات من openFDA (الولايات المتحدة). تأكّد مع الصيدلاني.'},
   'add_med_select_date': {'en': 'Select expiry date', 'ar': 'اختر تاريخ الانتهاء'},
 
   'detail_title':        {'en': 'Medicine details', 'ar': 'تفاصيل الدواء'},
@@ -270,7 +273,7 @@ const Map<String, Map<String, String>> _strings = {
   'profiles_me_label':   {'en': 'Me', 'ar': 'أنا'},
   'profiles_other_label':{'en': 'Family member', 'ar': 'أحد أفراد العائلة'},
   'profiles_privacy_row':{'en': 'Privacy', 'ar': 'الخصوصية'},
-  'profiles_privacy_value': {'en': 'Offline', 'ar': 'دون إنترنت'},
+  'profiles_privacy_value': {'en': 'On this phone', 'ar': 'على هذا الهاتف'},
   'profiles_assistant_sub': {'en': 'Safety information', 'ar': 'معلومات السلامة'},
   'profiles_consent_title': {'en': 'I have permission to help {name}', 'ar': 'لدي إذن بمساعدة {name}'},
   'profiles_consent_body':  {'en': '{name} agreed that I can manage their reminders.', 'ar': 'وافق {name} على أن أدير تذكيراته.'},
@@ -311,7 +314,7 @@ const Map<String, Map<String, String>> _strings = {
   'tele_card_number':    {'en': 'Test card number', 'ar': 'رقم بطاقة تجريبي'},
   'tele_card_expiry':    {'en': 'Expiry (MM/YY)', 'ar': 'الانتهاء'},
   'tele_card_cvv':       {'en': 'CVV (test)', 'ar': 'رمز الأمان'},
-  'tele_consent_share':  {'en': 'I agree to share my messages with this doctor. Messages are no longer stored only on my phone.', 'ar': 'أوافق على مشاركة رسائلي مع هذا الطبيب. لم تعد الرسائل محفوظة على هاتفي فقط.'},
+  'tele_consent_share':  {'en': 'I agree to share my messages with this doctor. These messages are stored online; my medicine and health records stay on my phone.', 'ar': 'أوافق على مشاركة رسائلي مع هذا الطبيب. تُحفظ هذه الرسائل عبر الإنترنت، أما سجلات أدويتي وصحتي فتبقى على هاتفي.'},
   'tele_pay_btn':        {'en': 'Pay {price} DZD', 'ar': 'ادفع {price} دج'},
   'tele_pay_success':    {'en': 'Simulated payment successful!', 'ar': 'تم الدفع التجريبي بنجاح!'},
   'tele_open_chat':      {'en': 'Open chat', 'ar': 'فتح المحادثة'},
@@ -332,6 +335,8 @@ const Map<String, Map<String, String>> _strings = {
   'doc_demo_verification': {'en': 'Demo verification', 'ar': 'تحقق تجريبي'},
   'doc_first_time_title': {'en': 'First time here?', 'ar': 'أول مرة هنا؟'},
   'doc_first_time_body': {'en': 'Verify your medical license once to create your doctor account. After that you sign in with your email and password.', 'ar': 'تحقق من رخصتك الطبية مرة واحدة لإنشاء حساب الطبيب. بعد ذلك تسجّل الدخول ببريدك الإلكتروني وكلمة المرور.'},
+  'doc_err_signup_off': {'en': 'Doctor accounts are turned off on the server for now. Please try again later.', 'ar': 'حسابات الأطباء معطّلة على الخادم حالياً. يرجى المحاولة لاحقاً.'},
+  'doc_err_too_many': {'en': 'Too many attempts. Please wait a few minutes and try again.', 'ar': 'محاولات كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.'},
   'doc_create_account':  {'en': 'Create doctor account', 'ar': 'إنشاء حساب طبيب'},
   'doc_register_btn':    {'en': 'Verify license and create account', 'ar': 'تحقق من الرخصة وأنشئ الحساب'},
   'doc_register_demo':   {'en': 'Demo license: DZ-DOC-1001 · code 123456', 'ar': 'رخصة تجريبية: DZ-DOC-1001 · الرمز 123456'},
@@ -383,6 +388,10 @@ String _translate(String key, String locale, {Map<String, String>? args}) {
 
   return result;
 }
+
+// For code without a BuildContext (the reminder notifications).
+String translate(String key, String langCode, {Map<String, String>? args}) =>
+    _translate(key, langCode, args: args);
 
 extension AppLocalizations on BuildContext {
   // The locale comes from SettingsCubit. We also call Localizations.maybeLocaleOf

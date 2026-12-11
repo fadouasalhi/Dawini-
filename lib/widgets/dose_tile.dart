@@ -1,6 +1,7 @@
 // widgets\dose_tile.dart
 
 import 'package:flutter/material.dart';
+import '../l10n/strings.dart';
 import '../models/dose_log.dart';
 import '../models/medicine.dart';
 import '../theme/app_theme.dart';
@@ -149,7 +150,8 @@ class _StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        status.label,
+        // status_taken, status_missed... so it follows the language.
+        context.tr('status_${status.name}'),
         style: AppTextStyles.body.copyWith(
           color: _fg,
           fontSize: 14,
