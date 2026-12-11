@@ -33,6 +33,22 @@ class Profile {
     );
   }
 
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'name': name,
+    'relationship': relationship.name,
+    'photo_asset': photoAsset,
+    'has_consent': hasConsent ? 1 : 0, // sqlite has no bool type
+  };
+
+  factory Profile.fromMap(Map<String, Object?> map) => Profile(
+    id: map['id'] as String,
+    name: map['name'] as String,
+    relationship: Relationship.values.byName(map['relationship'] as String),
+    photoAsset: (map['photo_asset'] as String?) ?? '',
+    hasConsent: map['has_consent'] == 1,
+  );
+
   @override
   String toString() => 'Profile($id, $name, $relationship)';
 }

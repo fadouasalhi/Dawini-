@@ -149,6 +149,11 @@ const Map<String, Map<String, String>> _strings = {
   'settings_privacy_body': {'en': 'Dawini stores your medicine and check-in records on this phone. Messages are shared only if you start a doctor consultation.', 'ar': 'يحفظ دواءِني سجلات أدويتك وحالتك على هذا الهاتف. تُشارك الرسائل فقط إذا بدأت استشارة مع طبيب.'},
   'settings_important_title': {'en': 'Not medical advice.', 'ar': 'ليس استشارة طبية.'},
   'settings_important_body': {'en': 'Dawini stores your records and reminds you. It does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
+  'settings_reset_btn':  {'en': 'Reset demo data', 'ar': 'إعادة البيانات التجريبية'},
+  'settings_reset_title': {'en': 'Reset demo data?', 'ar': 'إعادة البيانات التجريبية؟'},
+  'settings_reset_msg':  {'en': 'All profiles, medicines, doses and check-ins on this phone will be replaced by the demo data. Language and text size are kept.', 'ar': 'سيتم استبدال جميع الملفات والأدوية والجرعات والمتابعات على هذا الهاتف بالبيانات التجريبية. تبقى اللغة وحجم النص كما هي.'},
+  'settings_reset_confirm': {'en': 'Reset', 'ar': 'إعادة'},
+  'settings_reset_done': {'en': 'Demo data restored.', 'ar': 'تمت استعادة البيانات التجريبية.'},
   'settings_footer':     {'en': 'Dawini - Version 1.0', 'ar': 'دواءِني - الإصدار 1.0'},
 
   'status_taken':        {'en': 'Taken', 'ar': 'تُناول'},

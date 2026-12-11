@@ -26,8 +26,38 @@ class MedicinesCubit extends Cubit<MedicinesState> {
 
   Future<void> load() async {
     final medicines = await _repository.fetchMedicines();
-    final logs = await _repository.fetchDoseLogs();
+    var logs = await _repository.fetchDoseLogs();
+
+    final fixes = _scheduleFixes(medicines, logs);
+    if (fixes.isNotEmpty) {
+      await _repository.saveDoseLogs(fixes);
+      for (final log in fixes) {
+        logs = _withLog(logs, log);
+      }
+    }
     emit(state.copyWith(medicines: medicines, doseLogs: logs));
+  }
+
+  // Data is saved now, so when the app opens on a new day we have to create
+  // today's pending doses. Doses nobody answered on an earlier day are missed.
+  List<DoseLog> _scheduleFixes(List<Medicine> medicines, List<DoseLog> logs) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return [
+      for (final l in logs)
+        if (l.status == DoseStatus.pending && l.date.isBefore(today))
+          l.copyWith(status: DoseStatus.missed),
+      for (final m in medicines)
+        if (m.weekdays[today.weekday - 1])
+          for (final t in m.times)
+            if (!logs.any((l) => l.isSameSlot(m.id, t, today)))
+              DoseLog(
+                medicineId: m.id,
+                scheduledTime: t,
+                status: DoseStatus.pending,
+                date: today,
+              ),
+    ];
   }
 
   Future<void> addMedicine(Medicine medicine) async {
@@ -51,13 +81,22 @@ class MedicinesCubit extends Cubit<MedicinesState> {
         doseLogs: [...state.doseLogs, ...todayLogs],
       ),
     );
-    await _repository.addMedicine(medicine, todayLogs);
+    // The saved copy has the photo as a file path instead of bytes.
+    final saved = await _repository.addMedicine(medicine, todayLogs);
+    _replaceIfPresent(saved);
   }
 
   Future<void> updateMedicine(Medicine updated) async {
     if (state.medicineById(updated.id) == null) return;
     emit(state.copyWith(medicines: _replaceMedicine(updated)));
-    await _repository.updateMedicine(updated);
+    final saved = await _repository.updateMedicine(updated);
+    _replaceIfPresent(saved);
+  }
+
+  // Skip if the medicine was deleted while it was being saved.
+  void _replaceIfPresent(Medicine saved) {
+    if (isClosed || state.medicineById(saved.id) == null) return;
+    emit(state.copyWith(medicines: _replaceMedicine(saved)));
   }
 
   Future<void> deleteMedicine(String medicineId) async {
@@ -96,8 +135,13 @@ class MedicinesCubit extends Cubit<MedicinesState> {
       medicines = _replaceMedicine(updatedMed);
     }
 
-    emit(state.copyWith(medicines: medicines, doseLogs: _withLog(log)));
-    await _repository.saveDoseLog(log);
+    emit(
+      state.copyWith(
+        medicines: medicines,
+        doseLogs: _withLog(state.doseLogs, log),
+      ),
+    );
+    await _repository.saveDoseLogs([log]);
     if (updatedMed != null) await _repository.updateMedicine(updatedMed);
   }
 
@@ -111,8 +155,8 @@ class MedicinesCubit extends Cubit<MedicinesState> {
       scheduledTime,
       date,
     ).copyWith(status: DoseStatus.skipped);
-    emit(state.copyWith(doseLogs: _withLog(log)));
-    await _repository.saveDoseLog(log);
+    emit(state.copyWith(doseLogs: _withLog(state.doseLogs, log)));
+    await _repository.saveDoseLogs([log]);
   }
 
   DoseLog _findOrCreateLog(
@@ -132,17 +176,17 @@ class MedicinesCubit extends Cubit<MedicinesState> {
   }
 
   // New list with this log replacing the old one for the same slot (or added).
-  List<DoseLog> _withLog(DoseLog log) {
-    final logs = List.of(state.doseLogs);
-    final i = logs.indexWhere(
+  List<DoseLog> _withLog(List<DoseLog> logs, DoseLog log) {
+    final copy = List.of(logs);
+    final i = copy.indexWhere(
       (l) => l.isSameSlot(log.medicineId, log.scheduledTime, log.date),
     );
     if (i == -1) {
-      logs.add(log);
+      copy.add(log);
     } else {
-      logs[i] = log;
+      copy[i] = log;
     }
-    return logs;
+    return copy;
   }
 
   List<Medicine> _replaceMedicine(Medicine updated) => [

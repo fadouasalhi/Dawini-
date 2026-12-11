@@ -34,12 +34,15 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   late List<bool> _weekdays;
   late DateTime _expiryDate;
   Uint8List? _photoBytes;
+  String? _photoPath; // photo already saved as a file
   String? _photoAsset;
   String? _timesError;
 
   bool get _isEditing => widget.existingMedicine != null;
   bool get _hasPhoto =>
-      _photoBytes != null || (_photoAsset != null && _photoAsset!.isNotEmpty);
+      _photoBytes != null ||
+      _photoPath != null ||
+      (_photoAsset != null && _photoAsset!.isNotEmpty);
 
   @override
   void initState() {
@@ -59,6 +62,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     _expiryDate =
         med?.expiryDate ?? DateTime.now().add(const Duration(days: 180));
     _photoBytes = med?.photoBytes;
+    _photoPath = med?.photoPath;
     _photoAsset = med?.photoAsset;
   }
 
@@ -122,6 +126,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                   Navigator.pop(sheetCtx);
                   setState(() {
                     _photoBytes = null;
+                    _photoPath = null;
                     _photoAsset = null;
                   });
                 },
@@ -192,6 +197,8 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         photoAsset: _photoAsset ?? widget.existingMedicine!.photoAsset,
         photoBytes: _photoBytes,
         clearPhotoBytes: _photoBytes == null,
+        // removed in the photo sheet: the repository deletes the old file
+        clearPhotoPath: _photoPath == null,
       );
       medicinesCubit.updateMedicine(updated);
     } else {
@@ -266,6 +273,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
                 _PhotoPickerPlaceholder(
                   photoBytes: _photoBytes,
+                  photoPath: _photoPath,
                   photoAsset: _photoAsset,
                   onTap: _showPhotoSheet,
                 ),
@@ -438,17 +446,21 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
 class _PhotoPickerPlaceholder extends StatelessWidget {
   final Uint8List? photoBytes;
+  final String? photoPath;
   final String? photoAsset;
   final VoidCallback onTap;
 
   const _PhotoPickerPlaceholder({
     required this.photoBytes,
+    required this.photoPath,
     required this.photoAsset,
     required this.onTap,
   });
 
   bool get _hasPhoto =>
-      photoBytes != null || (photoAsset != null && photoAsset!.isNotEmpty);
+      photoBytes != null ||
+      photoPath != null ||
+      (photoAsset != null && photoAsset!.isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -472,6 +484,7 @@ class _PhotoPickerPlaceholder extends StatelessWidget {
               _hasPhoto
                   ? MedicineImage(
                       photoBytes: photoBytes,
+                      photoPath: photoPath,
                       photoAsset: photoAsset,
                       width: 64,
                       height: 64,
