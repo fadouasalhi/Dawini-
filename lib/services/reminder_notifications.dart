@@ -47,6 +47,9 @@ abstract class ReminderNotifications {
     required List<Profile> profiles,
     required String langCode,
   });
+
+  // Shows a message right now (a push that arrives while the app is open).
+  Future<void> showNow(String title, String body);
 }
 
 // Used on desktop, web and in the tests: no phone notifications there.
@@ -61,6 +64,9 @@ class NoReminderNotifications extends ReminderNotifications {
     required List<Profile> profiles,
     required String langCode,
   }) async {}
+
+  @override
+  Future<void> showNow(String title, String body) async {}
 }
 
 class LocalReminderNotifications extends ReminderNotifications {
@@ -128,6 +134,27 @@ class LocalReminderNotifications extends ReminderNotifications {
     } else {
       callback(response);
     }
+  }
+
+  // Ids from 1000 so they never replace a dose reminder.
+  int _messageId = 1000;
+
+  @override
+  Future<void> showNow(String title, String body) async {
+    await _plugin.show(
+      id: _messageId++,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'messages',
+          'Dawini',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+    );
   }
 
   @override

@@ -18,12 +18,14 @@ import 'data/memory_store.dart';
 import 'database/app_database.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/demo_data_repository.dart';
+import 'repositories/device_token_repository.dart';
 import 'repositories/drug_info_repository.dart';
 import 'repositories/checkin_repository.dart';
 import 'repositories/doctor_repository.dart';
 import 'repositories/medicine_repository.dart';
 import 'repositories/profile_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'services/push_notifications.dart';
 import 'services/reminder_coordinator.dart';
 import 'services/reminder_notifications.dart';
 import 'app.dart';
@@ -42,6 +44,7 @@ Future<Widget> createApp({
   bool inMemory = kIsWeb,
   bool useSupabase = true,
   ReminderNotifications? reminders,
+  PushNotifications? push,
   DrugInfoRepository? drugInfo,
 }) async {
   final ProfileRepository profileRepository;
@@ -102,6 +105,24 @@ Future<Widget> createApp({
     appNavigatorKey,
   ).start();
 
+  // Firebase is only for push (FCM). It needs Supabase for saving the token,
+  // and google-services.json, which only exists for Android.
+  final pushNotifications =
+      push ??
+      (useSupabase && _isPhone()
+          ? FirebasePushNotifications(
+              SupabaseDeviceTokenRepository(),
+              (title, body) => notifications.showNow(title, body),
+            )
+          : NoPushNotifications());
+  unawaited(pushNotifications.init());
+  // Save the token for the patient, and again if a doctor logs in.
+  pushNotifications.userChanged(authCubit.state.userId);
+  authCubit.stream
+      .map((s) => s.userId)
+      .distinct()
+      .listen(pushNotifications.userChanged);
+
   return MultiRepositoryProvider(
     providers: [
       RepositoryProvider<DrugInfoRepository>.value(
@@ -122,10 +143,10 @@ Future<Widget> createApp({
   );
 }
 
-ReminderNotifications _platformReminders() {
-  final phone =
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-  return phone ? LocalReminderNotifications() : NoReminderNotifications();
-}
+bool _isPhone() =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
+
+ReminderNotifications _platformReminders() =>
+    _isPhone() ? LocalReminderNotifications() : NoReminderNotifications();
