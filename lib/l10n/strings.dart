@@ -199,6 +199,9 @@ const Map<String, Map<String, String>> _strings = {
   'add_med_dose_err':    {'en': 'Please enter the dose', 'ar': 'يرجى إدخال الجرعة'},
   'add_med_times_err':   {'en': 'Please add at least one time', 'ar': 'يرجى إضافة وقت واحد على الأقل'},
   'add_med_pills_err':   {'en': 'Please enter a valid number of pills', 'ar': 'يرجى إدخال عدد صحيح للحبوب'},
+  'add_med_suggest_loading': {'en': 'Looking for matching medicines…', 'ar': 'جارٍ البحث عن أدوية مطابقة…'},
+  'add_med_suggest_offline': {'en': 'No internet: suggestions are off, you can still type the name.', 'ar': 'لا يوجد إنترنت: الاقتراحات غير متاحة، يمكنك كتابة الاسم بنفسك.'},
+  'add_med_suggest_source': {'en': 'Suggestions from openFDA (US). Check with your pharmacist.', 'ar': 'اقتراحات من openFDA (الولايات المتحدة). تأكّد مع الصيدلاني.'},
   'add_med_select_date': {'en': 'Select expiry date', 'ar': 'اختر تاريخ الانتهاء'},
 
   'detail_title':        {'en': 'Medicine details', 'ar': 'تفاصيل الدواء'},
