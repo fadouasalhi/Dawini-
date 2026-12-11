@@ -335,6 +335,8 @@ const Map<String, Map<String, String>> _strings = {
   'doc_demo_verification': {'en': 'Demo verification', 'ar': 'تحقق تجريبي'},
   'doc_first_time_title': {'en': 'First time here?', 'ar': 'أول مرة هنا؟'},
   'doc_first_time_body': {'en': 'Verify your medical license once to create your doctor account. After that you sign in with your email and password.', 'ar': 'تحقق من رخصتك الطبية مرة واحدة لإنشاء حساب الطبيب. بعد ذلك تسجّل الدخول ببريدك الإلكتروني وكلمة المرور.'},
+  'doc_err_signup_off': {'en': 'Doctor accounts are turned off on the server for now. Please try again later.', 'ar': 'حسابات الأطباء معطّلة على الخادم حالياً. يرجى المحاولة لاحقاً.'},
+  'doc_err_too_many': {'en': 'Too many attempts. Please wait a few minutes and try again.', 'ar': 'محاولات كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.'},
   'doc_create_account':  {'en': 'Create doctor account', 'ar': 'إنشاء حساب طبيب'},
   'doc_register_btn':    {'en': 'Verify license and create account', 'ar': 'تحقق من الرخصة وأنشئ الحساب'},
   'doc_register_demo':   {'en': 'Demo license: DZ-DOC-1001 · code 123456', 'ar': 'رخصة تجريبية: DZ-DOC-1001 · الرمز 123456'},
