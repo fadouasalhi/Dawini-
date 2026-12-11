@@ -14,6 +14,9 @@ import 'screens/language_screen.dart';
 // Lets the error listener below show a SnackBar on whatever screen is open.
 final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
+// Lets a tapped reminder open the reminder screen from outside the widgets.
+final appNavigatorKey = GlobalKey<NavigatorState>();
+
 class DawiniApp extends StatelessWidget {
   const DawiniApp({super.key});
 
@@ -26,6 +29,7 @@ class DawiniApp extends StatelessWidget {
           title: 'Dawini',
           debugShowCheckedModeBanner: false,
           scaffoldMessengerKey: _messengerKey,
+          navigatorKey: appNavigatorKey,
 
           theme: AppTheme.light,
 

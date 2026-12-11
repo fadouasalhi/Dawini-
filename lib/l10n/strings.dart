@@ -387,6 +387,10 @@ String _translate(String key, String locale, {Map<String, String>? args}) {
   return result;
 }
 
+// For code without a BuildContext (the reminder notifications).
+String translate(String key, String langCode, {Map<String, String>? args}) =>
+    _translate(key, langCode, args: args);
+
 extension AppLocalizations on BuildContext {
   // The locale comes from SettingsCubit. We also call Localizations.maybeLocaleOf
   // so the widget registers on it and rebuilds when MaterialApp switches language
