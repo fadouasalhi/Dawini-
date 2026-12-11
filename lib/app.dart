@@ -3,10 +3,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'cubits/doctors/doctors_cubit.dart';
+import 'cubits/doctors/doctors_state.dart';
 import 'cubits/settings/settings_cubit.dart';
 import 'cubits/settings/settings_state.dart';
+import 'l10n/strings.dart';
 import 'theme/app_theme.dart';
 import 'screens/language_screen.dart';
+
+// Lets the error listener below show a SnackBar on whatever screen is open.
+final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 class DawiniApp extends StatelessWidget {
   const DawiniApp({super.key});
@@ -19,6 +25,7 @@ class DawiniApp extends StatelessWidget {
         return MaterialApp(
           title: 'Dawini',
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: _messengerKey,
 
           theme: AppTheme.light,
 
@@ -42,7 +49,19 @@ class DawiniApp extends StatelessWidget {
               data: mq.copyWith(
                 textScaler: TextScaler.linear(settings.textSize.scaleFactor),
               ),
-              child: child ?? const SizedBox.shrink(),
+              // Backend problems (offline, message not sent) as a friendly
+              // SnackBar, wherever the user is.
+              child: BlocListener<DoctorsCubit, DoctorsState>(
+                listenWhen: (prev, curr) => prev.errorCount != curr.errorCount,
+                listener: (context, state) {
+                  final key = state.errorKey;
+                  if (key == null) return;
+                  _messengerKey.currentState
+                    ?..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(context.tr(key))));
+                },
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           home: const LanguageScreen(),

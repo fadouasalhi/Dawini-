@@ -10,7 +10,7 @@ void main() {
   testWidgets('DawiniApp smoke test', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     // In-memory data, sqflite needs a real device.
-    await tester.pumpWidget(await createApp(inMemory: true));
+    await tester.pumpWidget(await createApp(inMemory: true, useSupabase: false));
     // If the widget tree builds without throwing, the test passes.
     expect(find.byType(DawiniApp), findsOneWidget);
   });
