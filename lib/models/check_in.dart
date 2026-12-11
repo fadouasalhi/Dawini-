@@ -17,10 +17,12 @@ class CheckIn {
     this.notes = '',
   }) : assert(mood >= 1 && mood <= 5, 'mood must be between 1 and 5');
 
-  String get moodEmoji {
-    const emojis = ['😢', '😕', '😐', '😊', '😁'];
-    return emojis[(mood - 1).clamp(0, 4)];
-  }
+  // Same profile and same calendar day.
+  static bool sameDay(CheckIn a, CheckIn b) =>
+      a.profileId == b.profileId &&
+      a.date.year == b.date.year &&
+      a.date.month == b.date.month &&
+      a.date.day == b.date.day;
 
   CheckIn copyWith({
     String? profileId,
