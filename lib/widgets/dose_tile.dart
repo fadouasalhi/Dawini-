@@ -76,9 +76,12 @@ class _MedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (medicine.photoBytes != null || medicine.photoAsset != null) {
+    if (medicine.photoBytes != null ||
+        medicine.photoPath != null ||
+        medicine.photoAsset != null) {
       return MedicineImage(
         photoBytes: medicine.photoBytes,
+        photoPath: medicine.photoPath,
         photoAsset: medicine.photoAsset,
         width: 42,
         height: 42,

@@ -1,14 +1,19 @@
 // App entry point: creates the repositories and Cubits, loads them, then starts Dawini.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'cubits/auth/auth_cubit.dart';
 import 'cubits/checkin/checkin_cubit.dart';
 import 'cubits/doctors/doctors_cubit.dart';
 import 'cubits/medicines/medicines_cubit.dart';
 import 'cubits/profiles/profiles_cubit.dart';
 import 'cubits/settings/settings_cubit.dart';
+import 'data/memory_store.dart';
+import 'database/app_database.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/demo_data_repository.dart';
 import 'repositories/checkin_repository.dart';
 import 'repositories/doctor_repository.dart';
 import 'repositories/medicine_repository.dart';
@@ -22,15 +27,34 @@ Future<void> main() async {
 }
 
 // Builds every Cubit and loads its data before the first frame.
-// The smoke test uses this too, so both start the app the same way.
-Future<Widget> createApp() async {
-  final settingsCubit = SettingsCubit(SettingsRepository());
-  final profilesCubit = ProfilesCubit(ProfileRepository());
+// sqflite does not run in the browser, so on Chrome (and in the unit tests)
+// the same repositories work on an in-memory copy of the demo data instead.
+Future<Widget> createApp({bool inMemory = kIsWeb}) async {
+  final ProfileRepository profileRepository;
+  final MedicineRepository medicineRepository;
+  final CheckInRepository checkInRepository;
+  final DemoDataRepository demoDataRepository;
+  if (inMemory) {
+    final store = MemoryStore();
+    profileRepository = MemoryProfileRepository(store);
+    medicineRepository = MemoryMedicineRepository(store);
+    checkInRepository = MemoryCheckInRepository(store);
+    demoDataRepository = MemoryDemoDataRepository(store);
+  } else {
+    final db = AppDatabase();
+    profileRepository = SqliteProfileRepository(db);
+    medicineRepository = SqliteMedicineRepository(db);
+    checkInRepository = SqliteCheckInRepository(db);
+    demoDataRepository = SqliteDemoDataRepository(db);
+  }
+
+  final settingsCubit = SettingsCubit(SettingsRepository(), demoDataRepository);
+  final profilesCubit = ProfilesCubit(profileRepository);
   await Future.wait([settingsCubit.load(), profilesCubit.load()]);
 
   // Created after profiles are loaded so they start on the right profile.
-  final medicinesCubit = MedicinesCubit(MedicineRepository(), profilesCubit);
-  final checkInCubit = CheckInCubit(CheckInRepository(), profilesCubit);
+  final medicinesCubit = MedicinesCubit(medicineRepository, profilesCubit);
+  final checkInCubit = CheckInCubit(checkInRepository, profilesCubit);
   await Future.wait([medicinesCubit.load(), checkInCubit.load()]);
 
   final doctorRepository = DoctorRepository();
