@@ -54,6 +54,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         .read<DoctorsCubit>()
         .startConsultation(widget.doctor.id, patient);
     if (!mounted) return;
+    // Not saved (offline): the error SnackBar is shown, the user can retry.
     setState(() {
       _isProcessing = false;
       _createdConsultation = consultation;

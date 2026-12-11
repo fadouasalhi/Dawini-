@@ -16,4 +16,12 @@ class ChatMessage {
     required this.text,
     required this.timestamp,
   });
+
+  factory ChatMessage.fromMap(Map<String, dynamic> map) => ChatMessage(
+    id: map['id'] as String,
+    consultationId: map['consultation_id'] as String,
+    senderRole: SenderRole.values.byName(map['sender_role'] as String),
+    text: map['text'] as String,
+    timestamp: DateTime.parse(map['created_at'] as String).toLocal(),
+  );
 }
