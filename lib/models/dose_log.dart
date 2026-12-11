@@ -6,23 +6,6 @@ import 'db_format.dart';
 
 enum DoseStatus { taken, late, missed, skipped, pending }
 
-extension DoseStatusLabel on DoseStatus {
-  String get label {
-    switch (this) {
-      case DoseStatus.taken:
-        return 'Taken';
-      case DoseStatus.late:
-        return 'Late';
-      case DoseStatus.missed:
-        return 'Missed';
-      case DoseStatus.skipped:
-        return 'Skipped';
-      case DoseStatus.pending:
-        return 'Pending';
-    }
-  }
-}
-
 class DoseLog {
   final String medicineId;
   final TimeOfDay scheduledTime;

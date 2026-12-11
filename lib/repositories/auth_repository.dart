@@ -3,6 +3,7 @@
 // background. Doctors create an account once (license + verification code +
 // email + password) and then sign in with email and password.
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/dummy_data.dart';
@@ -160,8 +161,14 @@ class SupabaseAuthRepository implements AuthRepository {
   };
 
   static String _authErrorKey(AuthException e, String fallback) {
+    // The real reason, for us in the terminal (the user gets a short text).
+    debugPrint('Supabase auth error: ${e.code} ${e.message}');
     if (e is AuthRetryableFetchException) return 'tele_err_offline';
     return switch (e.code) {
+      // Email sign-in switched off in Supabase > Authentication.
+      'email_provider_disabled' || 'signup_disabled' => 'doc_err_signup_off',
+      'over_email_send_rate_limit' ||
+      'over_request_rate_limit' => 'doc_err_too_many',
       'invalid_credentials' => 'doc_err_login',
       'user_already_exists' || 'email_exists' => 'doc_err_email_used',
       'weak_password' => 'doc_err_password_short',
