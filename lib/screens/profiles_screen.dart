@@ -1,10 +1,13 @@
 // screens\profiles_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/settings/settings_cubit.dart';
+import '../cubits/settings/settings_state.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/profile.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/profile_avatar.dart';
@@ -17,9 +20,14 @@ class ProfilesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final active = state.activeProfile;
-    final currentLang = state.locale.languageCode == 'ar'
+    return BlocBuilder<ProfilesCubit, ProfilesState>(
+      builder: (context, profiles) => _buildPage(context, profiles),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, ProfilesState profiles) {
+    final active = profiles.activeProfile;
+    final currentLang = context.langCode == 'ar'
         ? context.tr('lang_card_ar')
         : context.tr('lang_card_en');
 
@@ -56,13 +64,13 @@ class ProfilesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              for (final profile in state.profiles) ...[
+              for (final profile in profiles.profiles) ...[
                 _ProfileCard(
                   profile: profile,
                   isActive: profile.id == active.id,
                   relationshipText:
                       _relationshipText(context, profile.relationship),
-                  onTap: () => context.read<AppState>().switchProfile(profile),
+                  onTap: () => context.read<ProfilesCubit>().switchProfile(profile),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -114,11 +122,15 @@ class ProfilesScreen extends StatelessWidget {
                       onTap: () => _openSettings(context),
                     ),
                     const Divider(height: 1, color: AppColors.line),
-                    InfoTile(
-                      icon: Icons.text_fields_rounded,
-                      label: context.tr('settings_text_size'),
-                      value: _textSizeLabel(context, state.textSize),
-                      onTap: () => _openSettings(context),
+                    BlocSelector<SettingsCubit, SettingsState,
+                        TextSizeOption>(
+                      selector: (settings) => settings.textSize,
+                      builder: (context, textSize) => InfoTile(
+                        icon: Icons.text_fields_rounded,
+                        label: context.tr('settings_text_size'),
+                        value: _textSizeLabel(context, textSize),
+                        onTap: () => _openSettings(context),
+                      ),
                     ),
                     const Divider(height: 1, color: AppColors.line),
                     InfoTile(
@@ -161,7 +173,7 @@ class ProfilesScreen extends StatelessWidget {
                 _ConsentCard(
                   profile: active,
                   onTap: () => context
-                      .read<AppState>()
+                      .read<ProfilesCubit>()
                       .setConsent(active.id, !active.hasConsent),
                 ),
               ],

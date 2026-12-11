@@ -1,11 +1,17 @@
 // screens\doctor_home_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/auth/auth_cubit.dart';
+import '../cubits/auth/auth_state.dart';
+import '../cubits/doctors/doctors_cubit.dart';
+import '../cubits/doctors/doctors_state.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/chat_message.dart';
 import '../models/consultation.dart';
-import '../providers/app_state.dart';
+import '../models/doctor.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/section_card.dart';
@@ -17,7 +23,7 @@ class DoctorHomeScreen extends StatelessWidget {
   const DoctorHomeScreen({super.key});
 
   void _logout(BuildContext context) {
-    context.read<AppState>().logoutDoctor();
+    context.read<AuthCubit>().logoutDoctor();
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LanguageScreen()),
@@ -27,8 +33,19 @@ class DoctorHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final doctor = state.currentDoctor;
+    return BlocSelector<AuthCubit, AuthState, String?>(
+      selector: (auth) => auth.doctorId,
+      builder: (context, doctorId) => BlocBuilder<DoctorsCubit, DoctorsState>(
+        builder: (context, state) => BlocBuilder<ProfilesCubit, ProfilesState>(
+          builder: (context, profiles) =>
+              _buildPage(context, state.doctorById(doctorId), state, profiles),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Doctor? doctor, DoctorsState state,
+      ProfilesState profiles) {
     if (doctor == null) {
       return const Scaffold(body: SizedBox.shrink());
     }
@@ -118,8 +135,8 @@ class DoctorHomeScreen extends StatelessWidget {
                     SwitchListTile(
                       value: doctor.isAvailable,
                       onChanged: (v) => context
-                          .read<AppState>()
-                          .updateDoctorProfile(isAvailable: v),
+                          .read<DoctorsCubit>()
+                          .updateDoctorProfile(doctor.id, isAvailable: v),
                       activeThumbColor: AppColors.green,
                       contentPadding: EdgeInsets.zero,
                       title: Text(
@@ -151,10 +168,8 @@ class DoctorHomeScreen extends StatelessWidget {
                 for (final c in inbox) ...[
                   _ConsultationInboxTile(
                     consultation: c,
-                    patientName: state.profiles
-                            .where((p) => p.id == c.patientProfileId)
-                            .firstOrNull
-                            ?.name ??
+                    patientName:
+                        profiles.profileById(c.patientProfileId)?.name ??
                         'Patient',
                     onTap: () {
                       Navigator.push(

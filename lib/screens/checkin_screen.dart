@@ -2,10 +2,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/checkin/checkin_cubit.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/check_in.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
@@ -72,13 +73,12 @@ class _CheckInScreenState extends State<CheckInScreen> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
-    final state = context.read<AppState>();
     final glucoseText = _glucoseController.text.trim();
     final glucose = glucoseText.isEmpty ? null : double.parse(glucoseText);
 
-    state.addCheckIn(
+    context.read<CheckInCubit>().addCheckIn(
       CheckIn(
-        profileId: state.activeProfile.id,
+        profileId: context.read<ProfilesCubit>().state.activeProfile.id,
         date: DateTime.now(),
         mood: _selectedMood,
         symptoms: _selectedSymptoms.toList(),
@@ -102,7 +102,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = context.watch<AppState>().locale.languageCode;
+    final locale = context.langCode;
     final dateStr = DateFormat.MMMd(locale).format(DateTime.now());
 
     final symptomKeys = [

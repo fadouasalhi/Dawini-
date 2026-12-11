@@ -1,9 +1,10 @@
 // screens\settings_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/settings/settings_cubit.dart';
+import '../cubits/settings/settings_state.dart';
 import '../l10n/strings.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_card.dart';
 
@@ -12,7 +13,12 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settings) => _buildPage(context, settings),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, SettingsState state) {
     final currentLang = state.locale.languageCode;
 
     return Scaffold(
@@ -35,7 +41,7 @@ class SettingsScreen extends StatelessWidget {
                         label: context.tr('lang_card_en'),
                         isSelected: currentLang == 'en',
                         onTap: () => context
-                            .read<AppState>()
+                            .read<SettingsCubit>()
                             .setLocale(const Locale('en')),
                       ),
                     ),
@@ -45,7 +51,7 @@ class SettingsScreen extends StatelessWidget {
                         label: context.tr('lang_card_ar'),
                         isSelected: currentLang == 'ar',
                         onTap: () => context
-                            .read<AppState>()
+                            .read<SettingsCubit>()
                             .setLocale(const Locale('ar')),
                       ),
                     ),
@@ -88,7 +94,7 @@ class SettingsScreen extends StatelessWidget {
                       label: 'A  ${context.tr('settings_text_standard')}',
                       isSelected: state.textSize == TextSizeOption.standard,
                       onTap: () => context
-                          .read<AppState>()
+                          .read<SettingsCubit>()
                           .setTextSize(TextSizeOption.standard),
                     ),
                     const SizedBox(height: 8),
@@ -96,7 +102,7 @@ class SettingsScreen extends StatelessWidget {
                       label: 'A  ${context.tr('settings_text_large')}',
                       isSelected: state.textSize == TextSizeOption.large,
                       onTap: () => context
-                          .read<AppState>()
+                          .read<SettingsCubit>()
                           .setTextSize(TextSizeOption.large),
                     ),
                     const SizedBox(height: 8),
@@ -104,7 +110,7 @@ class SettingsScreen extends StatelessWidget {
                       label: 'A  ${context.tr('settings_text_xlarge')}',
                       isSelected: state.textSize == TextSizeOption.extraLarge,
                       onTap: () => context
-                          .read<AppState>()
+                          .read<SettingsCubit>()
                           .setTextSize(TextSizeOption.extraLarge),
                     ),
                   ],

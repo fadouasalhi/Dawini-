@@ -1,11 +1,12 @@
 // screens\payment_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/doctors/doctors_cubit.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/consultation.dart';
 import '../models/doctor.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/primary_button.dart';
@@ -48,8 +49,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
     await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
 
-    final consultation =
-        context.read<AppState>().startConsultation(widget.doctor.id);
+    final patient = context.read<ProfilesCubit>().state.activeProfile;
+    final consultation = await context
+        .read<DoctorsCubit>()
+        .startConsultation(widget.doctor.id, patient);
+    if (!mounted) return;
     setState(() {
       _isProcessing = false;
       _createdConsultation = consultation;

@@ -2,10 +2,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/medicines/medicines_cubit.dart';
+import '../cubits/medicines/medicines_state.dart';
+import '../cubits/profiles/profiles_cubit.dart';
+import '../cubits/profiles/profiles_state.dart';
 import '../l10n/strings.dart';
 import '../models/medicine.dart';
-import '../providers/app_state.dart';
+import '../models/profile.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/medicine_image.dart';
@@ -20,12 +24,22 @@ class MedicineDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
+      selector: (profiles) => profiles.activeProfile,
+      builder: (context, profile) =>
+          BlocBuilder<MedicinesCubit, MedicinesState>(
+        builder: (context, state) => _buildPage(context, profile, state),
+      ),
+    );
+  }
+
+  Widget _buildPage(
+      BuildContext context, Profile profile, MedicinesState state) {
     final med =
         state.medicines.where((m) => m.id == medicine.id).firstOrNull ??
             medicine;
-    final profileName = state.activeProfile.name;
-    final locale = state.locale.languageCode;
+    final profileName = profile.name;
+    final locale = context.langCode;
     final last7 = state.last7DaysStatus(med.id);
 
     final totalDoses = last7.fold<int>(0, (sum, d) => sum + d.total);
@@ -247,7 +261,7 @@ class MedicineDetailsScreen extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      context.read<AppState>().deleteMedicine(med.id);
+      context.read<MedicinesCubit>().deleteMedicine(med.id);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.tr('med_deleted'))),
       );

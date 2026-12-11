@@ -37,8 +37,7 @@ class Medicine {
     return expiryDate.isBefore(cutoff);
   }
 
-  int get daysUntilExpiry =>
-      expiryDate.difference(DateTime.now()).inDays;
+  int get daysUntilExpiry => expiryDate.difference(DateTime.now()).inDays;
 
   Medicine copyWith({
     String? id,

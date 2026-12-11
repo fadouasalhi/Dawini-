@@ -1,10 +1,11 @@
 // screens\doctors_list_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/doctors/doctors_cubit.dart';
+import '../cubits/doctors/doctors_state.dart';
 import '../l10n/strings.dart';
 import '../models/doctor.dart';
-import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'doctor_profile_screen.dart';
 
@@ -21,7 +22,13 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final doctors = context.watch<AppState>().doctors;
+    return BlocSelector<DoctorsCubit, DoctorsState, List<Doctor>>(
+      selector: (state) => state.doctors,
+      builder: (context, doctors) => _buildPage(context, doctors),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, List<Doctor> doctors) {
     final specialties = <String>[
       '',
       ...doctors.map((d) => d.specialty).toSet(),

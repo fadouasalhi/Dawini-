@@ -29,30 +29,15 @@ extension DoseStatusLabel on DoseStatus {
         return 'Pending';
     }
   }
-
-  String get emoji {
-    switch (this) {
-      case DoseStatus.taken:
-        return '✅';
-      case DoseStatus.late:
-        return '⏰';
-      case DoseStatus.missed:
-        return '❌';
-      case DoseStatus.skipped:
-        return '⏭️';
-      case DoseStatus.pending:
-        return '🕐';
-    }
-  }
 }
 
 class DoseLog {
   final String medicineId;
   final TimeOfDay scheduledTime;
-  DoseStatus status;        // mutable so AppState can update it in-place
+  final DoseStatus status;
   final DateTime date;
 
-  DoseLog({
+  const DoseLog({
     required this.medicineId,
     required this.scheduledTime,
     required this.status,
@@ -66,6 +51,22 @@ class DoseLog {
         scheduledTime.hour,
         scheduledTime.minute,
       );
+
+  // Same medicine, same day and same time: it is the same dose.
+  bool isSameSlot(String medId, TimeOfDay time, DateTime d) =>
+      matches(medId, d) &&
+      scheduledTime.hour == time.hour &&
+      scheduledTime.minute == time.minute;
+
+  // Logs are immutable, taking or skipping a dose makes a new copy.
+  DoseLog copyWith({DoseStatus? status}) {
+    return DoseLog(
+      medicineId: medicineId,
+      scheduledTime: scheduledTime,
+      status: status ?? this.status,
+      date: date,
+    );
+  }
 
   bool matches(String medId, DateTime d) =>
       medicineId == medId &&
