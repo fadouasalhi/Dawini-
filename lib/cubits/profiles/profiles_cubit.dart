@@ -23,6 +23,15 @@ class ProfilesCubit extends Cubit<ProfilesState> {
     await _repository.saveActiveId(profile.id);
   }
 
+  // "I take medicines": show the user's own profile, not the family member
+  // that was selected before.
+  Future<void> switchToMe() async {
+    final me = state.profiles
+        .where((p) => p.relationship == Relationship.me)
+        .firstOrNull;
+    if (me != null) await switchProfile(me);
+  }
+
   Future<void> addProfile(Profile profile) async {
     emit(state.copyWith(profiles: [...state.profiles, profile]));
     await _repository.addProfile(profile);

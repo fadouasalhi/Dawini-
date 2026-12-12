@@ -267,7 +267,7 @@ const Map<String, Map<String, String>> _strings = {
   'export_success_title':{'en': 'PDF record created', 'ar': 'تم إنشاء سجل PDF'},
   'export_success_body': {'en': 'Your health record is ready to share.', 'ar': 'سجلك الصحي جاهز للمشاركة.'},
 
-  'profiles_who_caring': {'en': 'WHO ARE YOU CARING FOR?', 'ar': 'عمّن تهتم؟'},
+  'profiles_who_caring': {'en': 'WHOSE MEDICINES DO YOU WANT TO SEE?', 'ar': 'أدوية مَن تريد أن ترى؟'},
   'profiles_my_mother':  {'en': 'My mother', 'ar': 'والدتي'},
   'profiles_my_father':  {'en': 'My father', 'ar': 'والدي'},
   'profiles_my_child':   {'en': 'My child', 'ar': 'طفلي'},

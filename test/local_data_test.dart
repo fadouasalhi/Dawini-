@@ -92,6 +92,19 @@ void main() {
     },
   );
 
+  test('"I take medicines" selects my own profile', () async {
+    final store = MemoryStore();
+    final profiles = ProfilesCubit(MemoryProfileRepository(store));
+    await profiles.load();
+    expect(profiles.state.activeProfile.relationship, Relationship.mother);
+
+    await profiles.switchToMe();
+    expect(profiles.state.activeProfile.relationship, Relationship.me);
+    expect(store.activeProfileId, profiles.state.activeProfileId);
+
+    await profiles.close();
+  });
+
   test('active profile is remembered and reset puts the seed back', () async {
     final store = MemoryStore();
     final profiles = ProfilesCubit(MemoryProfileRepository(store));

@@ -1,6 +1,8 @@
 // screens\welcome_screen.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import 'care_profile_screen.dart';
@@ -57,6 +59,7 @@ class WelcomeScreen extends StatelessWidget {
                   subtitle: context.tr('welcome_take_meds_sub'),
                   cardBg: AppColors.selectedUseCard,
                   onTap: () {
+                    context.read<ProfilesCubit>().switchToMe();
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(builder: (_) => const NavShell()),
