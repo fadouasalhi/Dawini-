@@ -118,6 +118,21 @@ void main() {
       false,
     );
 
+    // deleting a profile removes its medicines and check-ins too
+    await SqliteProfileRepository(reopened).deleteProfile('p2');
+    expect(
+      (await SqliteMedicineRepository(
+        reopened,
+      ).fetchMedicines()).any((m) => m.profileId == 'p2'),
+      false,
+    );
+    expect(
+      (await SqliteCheckInRepository(
+        reopened,
+      ).fetchCheckIns()).any((c) => c.profileId == 'p2'),
+      false,
+    );
+
     await reopened.resetToSeed();
     expect(
       (await SqliteMedicineRepository(reopened).fetchMedicines()).length,

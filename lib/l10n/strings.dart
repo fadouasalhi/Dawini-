@@ -267,6 +267,11 @@ const Map<String, Map<String, String>> _strings = {
   'export_success_title':{'en': 'PDF record created', 'ar': 'تم إنشاء سجل PDF'},
   'export_success_body': {'en': 'Your health record is ready to share.', 'ar': 'سجلك الصحي جاهز للمشاركة.'},
 
+  'profile_delete_tooltip': {'en': 'Delete {name}', 'ar': 'حذف {name}'},
+  'profile_delete_title': {'en': 'Delete {name}?', 'ar': 'حذف {name}؟'},
+  'profile_delete_msg':  {'en': 'Their medicines, reminders, dose history and check-ins will be deleted from this phone, and their doctor chats will no longer be shown. This cannot be undone.', 'ar': 'سيتم حذف الأدوية والتذكيرات وسجل الجرعات والمتابعات الخاصة بهذا الشخص من هذا الهاتف، ولن تظهر محادثاته مع الأطباء بعد الآن. لا يمكن التراجع عن ذلك.'},
+  'profile_deleted':     {'en': '{name} was deleted.', 'ar': 'تم حذف {name}.'},
+  'profiles_mine':       {'en': 'My profile', 'ar': 'ملفي الشخصي'},
   'profiles_who_caring': {'en': 'WHOSE MEDICINES DO YOU WANT TO SEE?', 'ar': 'أدوية مَن تريد أن ترى؟'},
   'profiles_my_mother':  {'en': 'My mother', 'ar': 'والدتي'},
   'profiles_my_father':  {'en': 'My father', 'ar': 'والدي'},

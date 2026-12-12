@@ -111,6 +111,17 @@ class MedicinesCubit extends Cubit<MedicinesState> {
     await _repository.deleteMedicine(medicineId);
   }
 
+  // Before a profile is deleted. One by one, so the photo files go too.
+  Future<void> deleteMedicinesOf(String profileId) async {
+    final ids = [
+      for (final m in state.medicines)
+        if (m.profileId == profileId) m.id,
+    ];
+    for (final id in ids) {
+      await deleteMedicine(id);
+    }
+  }
+
   // Taking a dose also lowers the pills left (never below 0).
   Future<void> markDoseTaken({
     required String medicineId,

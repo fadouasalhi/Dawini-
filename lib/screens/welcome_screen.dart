@@ -76,6 +76,19 @@ class WelcomeScreen extends StatelessWidget {
                   subtitle: context.tr('welcome_care_someone_sub'),
                   cardBg: AppColors.surface,
                   onTap: () {
+                    // Someone is already there: choose them in Profiles.
+                    if (context.read<ProfilesCubit>().switchToCaring()) {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const NavShell(
+                            initialTab: NavShell.profilesTab,
+                          ),
+                        ),
+                        (_) => false,
+                      );
+                      return;
+                    }
                     Navigator.push(
                       context,
                       MaterialPageRoute(

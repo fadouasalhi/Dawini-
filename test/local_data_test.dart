@@ -101,7 +101,40 @@ void main() {
     await profiles.switchToMe();
     expect(profiles.state.activeProfile.relationship, Relationship.me);
     expect(store.activeProfileId, profiles.state.activeProfileId);
+    // nobody else is listed, also after the demo data is reset
+    expect(profiles.state.visibleProfiles, [profiles.state.activeProfile]);
+    await MemoryDemoDataRepository(store).resetToSeed();
+    await profiles.load();
+    expect(profiles.state.activeProfile.relationship, Relationship.me);
+    expect(profiles.state.visibleProfiles.length, 1);
 
+    // "I care for someone" shows everyone again, on a family member
+    expect(profiles.switchToCaring(), true);
+    expect(profiles.state.activeProfile.relationship, Relationship.mother);
+    expect(profiles.state.visibleProfiles.length, seedProfiles.length);
+
+    await profiles.close();
+  });
+
+  test('deleting a family member removes their data, never mine', () async {
+    final store = MemoryStore();
+    final profiles = ProfilesCubit(MemoryProfileRepository(store));
+    await profiles.load();
+    final medicines = MedicinesCubit(MemoryMedicineRepository(store), profiles);
+    await medicines.load();
+
+    await medicines.deleteMedicinesOf('p2');
+    await profiles.deleteProfile('p2');
+    expect(profiles.state.profileById('p2'), null);
+    expect(profiles.state.activeProfile.relationship, Relationship.me);
+    expect(medicines.state.medicines.any((m) => m.profileId == 'p2'), false);
+    expect(store.medicines.any((m) => m.profileId == 'p2'), false);
+    expect(store.checkIns.any((c) => c.profileId == 'p2'), false);
+
+    await profiles.deleteProfile('p1'); // me: ignored
+    expect(profiles.state.profiles.single.id, 'p1');
+
+    await medicines.close();
     await profiles.close();
   });
 

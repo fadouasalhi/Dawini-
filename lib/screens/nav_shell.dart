@@ -10,7 +10,11 @@ import 'home_screen.dart';
 import 'profiles_screen.dart';
 
 class NavShell extends StatefulWidget {
-  const NavShell({super.key});
+  static const profilesTab = 4;
+
+  final int initialTab;
+
+  const NavShell({super.key, this.initialTab = 0});
 
   static void switchTab(BuildContext context, int index) {
     context.findAncestorStateOfType<_NavShellState>()?._onTap(index);
@@ -21,7 +25,9 @@ class NavShell extends StatefulWidget {
 }
 
 class _NavShellState extends State<NavShell> {
-  final ValueNotifier<int> _tabNotifier = ValueNotifier<int>(0);
+  late final ValueNotifier<int> _tabNotifier = ValueNotifier<int>(
+    widget.initialTab,
+  );
 
   @override
   void dispose() {
@@ -36,7 +42,7 @@ class _NavShellState extends State<NavShell> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      HomeScreen(onProfileTap: () => _onTap(4)),
+      HomeScreen(onProfileTap: () => _onTap(NavShell.profilesTab)),
       const CheckInScreen(),
       const HistoryScreen(),
       const AssistantScreen(),

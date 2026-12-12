@@ -14,6 +14,9 @@ abstract class ProfileRepository {
   Future<void> saveActiveId(String id);
   Future<void> addProfile(Profile profile);
   Future<void> updateProfile(Profile profile);
+
+  // Deleting a profile also deletes its medicines, doses and check-ins.
+  Future<void> deleteProfile(String id);
 }
 
 // Mama is the profile shown on first launch (same as the MVP).
@@ -66,6 +69,13 @@ class SqliteProfileRepository implements ProfileRepository {
     );
   }
 
+  // The other tables follow (ON DELETE CASCADE).
+  @override
+  Future<void> deleteProfile(String id) async {
+    final db = await _db.database;
+    await db.delete('profiles', where: 'id = ?', whereArgs: [id]);
+  }
+
   static Future<void> clearActiveId() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_activeKey);
@@ -95,5 +105,17 @@ class MemoryProfileRepository implements ProfileRepository {
   Future<void> updateProfile(Profile profile) async {
     final i = _store.profiles.indexWhere((p) => p.id == profile.id);
     if (i != -1) _store.profiles[i] = profile;
+  }
+
+  @override
+  Future<void> deleteProfile(String id) async {
+    final medicineIds = {
+      for (final m in _store.medicines)
+        if (m.profileId == id) m.id,
+    };
+    _store.doseLogs.removeWhere((l) => medicineIds.contains(l.medicineId));
+    _store.medicines.removeWhere((m) => m.profileId == id);
+    _store.checkIns.removeWhere((c) => c.profileId == id);
+    _store.profiles.removeWhere((p) => p.id == id);
   }
 }
