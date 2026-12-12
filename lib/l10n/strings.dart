@@ -149,6 +149,7 @@ const Map<String, Map<String, String>> _strings = {
   'settings_privacy_body': {'en': 'Your medicines, doses and check-ins stay on this phone. Only doctor consultation messages are stored online, and only after you agree to start a consultation.', 'ar': 'تبقى أدويتك وجرعاتك وحالتك اليومية على هذا الهاتف. تُحفظ رسائل الاستشارة مع الطبيب فقط عبر الإنترنت، وذلك بعد موافقتك على بدء الاستشارة.'},
   'settings_important_title': {'en': 'Not medical advice.', 'ar': 'ليس استشارة طبية.'},
   'settings_important_body': {'en': 'Dawini stores your records and reminds you. It does not give medical advice. Ask your pharmacist or doctor.', 'ar': 'يحفظ دواءِني سجلاتك ويذكّرك بمواعيدها. لا يقدم استشارات طبية. اسأل الصيدلاني أو الطبيب.'},
+  'settings_switch_role': {'en': 'Switch role', 'ar': 'تغيير الدور'},
   'settings_reset_btn':  {'en': 'Reset demo data', 'ar': 'إعادة البيانات التجريبية'},
   'settings_reset_title': {'en': 'Reset demo data?', 'ar': 'إعادة البيانات التجريبية؟'},
   'settings_reset_msg':  {'en': 'All profiles, medicines, doses and check-ins on this phone will be replaced by the demo data. Language and text size are kept.', 'ar': 'سيتم استبدال جميع الملفات والأدوية والجرعات والمتابعات على هذا الهاتف بالبيانات التجريبية. تبقى اللغة وحجم النص كما هي.'},

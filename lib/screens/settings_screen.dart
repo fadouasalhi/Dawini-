@@ -10,6 +10,7 @@ import '../cubits/settings/settings_state.dart';
 import '../l10n/strings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_card.dart';
+import 'welcome_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -151,6 +152,33 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Back to the patient / doctor choice. Nobody is signed out, and
+              // the back button returns here.
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+                ),
+                icon: const Icon(Icons.swap_horiz_rounded),
+                label: Text(
+                  context.tr('settings_switch_role'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.primaryDark,
+                  side: const BorderSide(color: AppColors.line, width: 1.5),
+                  minimumSize: const Size.fromHeight(54),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
 
               OutlinedButton.icon(
                 onPressed: () => _confirmReset(context),
