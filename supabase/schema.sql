@@ -137,6 +137,23 @@ create policy "users manage own tokens"
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
+-- One phone gets the pushes of one user only: the last one signed in.
+create or replace function public.keep_one_user_per_token()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  delete from device_tokens where token = new.token and user_id <> new.user_id;
+  return new;
+end;
+$$;
+
+revoke execute on function public.keep_one_user_per_token() from public, anon, authenticated;
+
+create trigger one_user_per_token
+  before insert or update on public.device_tokens
+  for each row execute function public.keep_one_user_per_token();
+
 -- ---------------------------------------------------------------- doctor account creation
 
 -- Step 1 of "Create doctor account": is this license + code valid and free?

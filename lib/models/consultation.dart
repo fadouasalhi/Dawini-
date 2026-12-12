@@ -29,6 +29,10 @@ class Consultation {
     required this.messages,
   });
 
+  // Last message, or the start when nobody has written yet.
+  DateTime get lastActivity =>
+      messages.isEmpty ? createdAt : messages.last.timestamp;
+
   Consultation copyWith({
     ConsultationStatus? status,
     List<ChatMessage>? messages,

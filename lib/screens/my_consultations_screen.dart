@@ -7,9 +7,10 @@ import '../cubits/profiles/profiles_state.dart';
 import '../cubits/doctors/doctors_cubit.dart';
 import '../cubits/doctors/doctors_state.dart';
 import '../l10n/strings.dart';
+import '../models/chat_message.dart';
 import '../models/consultation.dart';
-import '../models/profile.dart';
 import '../theme/app_theme.dart';
+import '../widgets/chat_time.dart';
 import 'consultation_chat_screen.dart';
 
 class MyConsultationsScreen extends StatelessWidget {
@@ -17,17 +18,19 @@ class MyConsultationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<ProfilesCubit, ProfilesState, Profile>(
-      selector: (profiles) => profiles.activeProfile,
-      builder: (context, profile) => BlocBuilder<DoctorsCubit, DoctorsState>(
-        builder: (context, state) => _buildPage(context, profile, state),
+    return BlocBuilder<ProfilesCubit, ProfilesState>(
+      builder: (context, profiles) => BlocBuilder<DoctorsCubit, DoctorsState>(
+        builder: (context, state) => _buildPage(context, profiles, state),
       ),
     );
   }
 
   Widget _buildPage(
-      BuildContext context, Profile profile, DoctorsState state) {
-    final items = state.consultationsForPatient(profile.id);
+      BuildContext context, ProfilesState profiles, DoctorsState state) {
+    // Everyone I care for, or only me after "I take medicines".
+    final items = state.consultationsForProfiles({
+      for (final p in profiles.visibleProfiles) p.id,
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -48,8 +51,12 @@ class MyConsultationsScreen extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final c = items[i];
                   final doc = state.doctorById(c.doctorId);
-                  final lastMsg =
-                      c.messages.isEmpty ? '' : c.messages.last.text;
+                  final last = c.messages.lastOrNull;
+                  final lastMsg = last == null
+                      ? context.tr('tele_no_message')
+                      : last.senderRole == SenderRole.patient
+                      ? context.trArgs('tele_you', {'text': last.text})
+                      : last.text;
                   final isClosed = c.status == ConsultationStatus.closed;
 
                   return InkWell(
@@ -98,6 +105,14 @@ class MyConsultationsScreen extends StatelessWidget {
                               children: [
                                 Text(doc?.name ?? 'Doctor',
                                     style: AppTextStyles.heading),
+                                Text(
+                                  '${context.trArgs('detail_for_profile', {'name': c.patientName})}'
+                                  ' · ${chatListTime(context, c.lastActivity)}',
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.primaryDark,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                                 Text(
                                   lastMsg,
                                   maxLines: 1,

@@ -83,9 +83,26 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   context.trArgs('tele_price_dzd', {'price': priceText}),
                   style: AppTextStyles.heading.copyWith(color: AppColors.green),
                 ),
-                child: Text(
-                  widget.doctor.specialty,
-                  style: AppTextStyles.body.copyWith(color: AppColors.muted),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.doctor.specialty,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    Text(
+                      context.trArgs('detail_for_profile', {
+                        'name': context
+                            .watch<ProfilesCubit>()
+                            .state
+                            .activeProfile
+                            .name,
+                      }),
+                      style: AppTextStyles.subheading,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),

@@ -1,12 +1,16 @@
 // screens\doctor_profile_screen.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubits/doctors/doctors_cubit.dart';
+import '../cubits/profiles/profiles_cubit.dart';
 import '../l10n/strings.dart';
 import '../models/doctor.dart';
 import '../theme/app_theme.dart';
 import '../widgets/info_tile.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_card.dart';
+import 'consultation_chat_screen.dart';
 import 'payment_screen.dart';
 
 class DoctorProfileScreen extends StatelessWidget {
@@ -140,26 +144,71 @@ class DoctorProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              PrimaryButton(
-                label: context
-                    .trArgs('tele_start_consult', {'price': priceText}),
-                icon: Icons.chat_bubble_outline_rounded,
-                onPressed: doctor.isAvailable
-                    ? () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PaymentScreen(doctor: doctor),
-                          ),
-                        );
-                      }
-                    : null,
-              ),
+              _ConsultButton(doctor: doctor),
               const SizedBox(height: 12),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+// Continue the open chat with this doctor, or pay to start a new one.
+class _ConsultButton extends StatelessWidget {
+  final Doctor doctor;
+
+  const _ConsultButton({required this.doctor});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<DoctorsCubit>().state;
+    final patient = context.watch<ProfilesCubit>().state.activeProfile;
+    final current = state.doctorById(doctor.id) ?? doctor;
+    final open = state.openConsultation(doctor.id, patient.id);
+
+    if (open != null) {
+      return PrimaryButton(
+        label: context.tr('tele_continue_chat'),
+        icon: Icons.chat_rounded,
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ConsultationChatScreen(
+              consultationId: open.id,
+              asDoctor: false,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!current.canConsult) ...[
+          Text(
+            context.tr('tele_not_available_note'),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(color: AppColors.muted),
+          ),
+          const SizedBox(height: 10),
+        ],
+        PrimaryButton(
+          label: context.trArgs('tele_start_consult', {
+            'price': '${current.consultationPrice.toInt()}',
+          }),
+          icon: Icons.chat_bubble_outline_rounded,
+          onPressed: current.canConsult
+              ? () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PaymentScreen(doctor: current),
+                  ),
+                )
+              : null,
+        ),
+      ],
     );
   }
 }

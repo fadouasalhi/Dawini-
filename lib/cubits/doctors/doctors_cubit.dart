@@ -20,6 +20,9 @@ class DoctorsCubit extends Cubit<DoctorsState> {
   StreamSubscription? _consultationsSub;
   StreamSubscription? _messagesSub;
 
+  bool _live = false; // the two live lists are open
+  Timer? _retry;
+
   String? _userId;
   // Latest rows from the two live streams, merged in _publish().
   List<Consultation> _rows = [];
@@ -37,48 +40,91 @@ class DoctorsCubit extends Cubit<DoctorsState> {
   }
 
   Future<void> _start() async {
-    await _consultationsSub?.cancel();
-    await _messagesSub?.cancel();
     _rows = [];
     _messages = [];
-    if (isClosed) return;
+    _stopLive();
     emit(state.copyWith(consultations: const []));
-
     await refreshDoctors();
-    if (isClosed) return;
-    _consultationsSub = _repository.watchConsultations().listen((rows) {
-      _rows = rows;
-      _publish(online: true);
-    }, onError: (_) => _fail('tele_err_offline'));
-    _messagesSub = _repository.watchMessages().listen((messages) {
-      _messages = messages;
-      _publish(online: true);
-    }, onError: (_) => _fail('tele_err_offline'));
   }
 
-  // Doctors screen opened: load the list again (and reopen the live lists
-  // if they failed while offline).
-  Future<void> refreshDoctors() async {
+  // Doctors screen opened: load the list again, and reopen the live lists if
+  // they stopped. While offline it tries again by itself, without repeating
+  // the error message.
+  Future<void> refreshDoctors({bool silent = false}) async {
     try {
       final doctors = await _repository.fetchDoctors();
       if (isClosed) return;
       emit(state.copyWith(doctors: doctors, offline: false));
+      if (!_live && _userId != null) _openLive();
     } catch (_) {
-      _fail('tele_err_offline');
+      if (isClosed) return;
+      if (!silent) _fail('tele_err_offline');
+      if (!_live && _userId != null) _retryLater();
     }
   }
 
-  Future<void> retry() async {
-    if (_userId != null) await _start();
+  void _openLive() {
+    _stopLive();
+    _live = true;
+    _consultationsSub = _repository.watchConsultations().listen(
+      (rows) {
+        _rows = rows;
+        _publish(online: true);
+      },
+      onError: (_) => _liveError(),
+      onDone: _liveEnded,
+    );
+    _messagesSub = _repository.watchMessages().listen(
+      (messages) {
+        _messages = messages;
+        _publish(online: true);
+      },
+      onError: (_) => _liveError(),
+      onDone: _liveEnded,
+    );
+  }
+
+  void _stopLive() {
+    _live = false;
+    _retry?.cancel();
+    _consultationsSub?.cancel();
+    _messagesSub?.cancel();
+    _consultationsSub = null;
+    _messagesSub = null;
+  }
+
+  // Supabase reconnects by itself after a short cut: one message is enough.
+  void _liveError() {
+    if (!state.offline) _fail('tele_err_offline');
+  }
+
+  // Supabase closes a live list for good when its first load fails. Without
+  // this, new messages would not show until the app is restarted.
+  void _liveEnded() {
+    if (isClosed) return;
+    _live = false;
+    _retryLater();
+  }
+
+  void _retryLater() {
+    _retry?.cancel();
+    _retry = Timer(
+      const Duration(seconds: 10),
+      () => refreshDoctors(silent: true),
+    );
   }
 
   // Called after the simulated payment. Returns null if it could not be saved.
+  // One open chat per doctor and person: never pay twice for the same one.
   Future<Consultation?> startConsultation(
     String doctorId,
     Profile patient,
   ) async {
     final doctor = state.doctorById(doctorId);
     if (doctor == null) return null;
+    final open = state.openConsultation(doctorId, patient.id);
+    if (open != null) return open;
+    if (!doctor.canConsult) return null;
     try {
       final c = await _repository.createConsultation(doctor, patient);
       // Add it now so the chat can open before the live list catches up.
@@ -165,20 +211,21 @@ class DoctorsCubit extends Cubit<DoctorsState> {
     }
   }
 
-  // Each consultation gets its messages, newest consultation first.
+  // Each consultation gets its messages, latest activity first. Going through
+  // a map by id, because a live list can contain the same row twice.
   void _publish({required bool online}) {
     if (isClosed) return;
     final byConsultation = <String, List<ChatMessage>>{};
-    for (final m in _messages) {
+    for (final m in {for (final m in _messages) m.id: m}.values) {
       byConsultation.putIfAbsent(m.consultationId, () => []).add(m);
     }
     final list = [
-      for (final c in _rows)
+      for (final c in {for (final c in _rows) c.id: c}.values)
         c.copyWith(
           messages: (byConsultation[c.id] ?? [])
             ..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
         ),
-    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    ]..sort((a, b) => b.lastActivity.compareTo(a.lastActivity));
     emit(state.copyWith(consultations: list, offline: !online));
   }
 
@@ -196,8 +243,7 @@ class DoctorsCubit extends Cubit<DoctorsState> {
   @override
   Future<void> close() async {
     await _authSub.cancel();
-    await _consultationsSub?.cancel();
-    await _messagesSub?.cancel();
+    _stopLive();
     return super.close();
   }
 }

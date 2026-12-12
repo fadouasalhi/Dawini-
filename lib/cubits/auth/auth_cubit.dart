@@ -64,6 +64,8 @@ class AuthCubit extends Cubit<AuthState> {
     if (doctor == null) {
       emit(
         _copy(
+          // No session at all (internet lost half-way): reconnect later.
+          status: userId == null ? AuthStatus.offline : null,
           userId: userId,
           errorKey: result.errorKey,
           attempt: state.attempt + 1,
@@ -83,12 +85,13 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   AuthState _copy({
+    AuthStatus? status,
     bool busy = false,
     String? errorKey,
     int? attempt,
     String? userId,
   }) => AuthState(
-    status: state.status,
+    status: status ?? state.status,
     userId: userId ?? state.userId,
     role: state.role,
     doctorId: state.doctorId,

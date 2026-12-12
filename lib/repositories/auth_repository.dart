@@ -4,6 +4,7 @@
 // email + password) and then sign in with email and password.
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/dummy_data.dart';
@@ -53,9 +54,19 @@ class SupabaseAuthRepository implements AuthRepository {
     if (user != null && user.isAnonymous) return user.id;
     // The app always opens on the patient side, so an old doctor session
     // is closed and the doctor signs in again from the doctor screen.
-    if (user != null) await _auth.signOut();
-    final res = await _auth.signInAnonymously();
-    return res.user!.id;
+    return _backToPatient();
+  }
+
+  // A patient has no password, so their session is the only way back to their
+  // chats. Keep it while a doctor uses the same phone.
+  static const _patientTokenKey = 'patient_refresh_token';
+
+  Future<void> _rememberPatient() async {
+    final session = _auth.currentSession;
+    final token = session?.refreshToken;
+    if (session == null || !session.user.isAnonymous || token == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_patientTokenKey, token);
   }
 
   @override
@@ -63,6 +74,7 @@ class SupabaseAuthRepository implements AuthRepository {
     final formError = validateDoctorForm(email, password);
     if (formError != null) return (doctor: null, errorKey: formError);
     try {
+      await _rememberPatient();
       await _auth.signInWithPassword(email: email.trim(), password: password);
     } on AuthException catch (e) {
       return (doctor: null, errorKey: _authErrorKey(e, 'doc_err_login'));
@@ -95,6 +107,7 @@ class SupabaseAuthRepository implements AuthRepository {
       if (licenseError != null) return (doctor: null, errorKey: licenseError);
 
       // 2. Create the email/password account ("Confirm email" is off).
+      await _rememberPatient();
       final res = await _auth.signUp(email: email.trim(), password: password);
       if (res.session == null) {
         await _backToPatient();
@@ -112,8 +125,10 @@ class SupabaseAuthRepository implements AuthRepository {
         return (doctor: null, errorKey: claimError);
       }
     } on AuthException catch (e) {
+      await _tryBackToPatient();
       return (doctor: null, errorKey: _authErrorKey(e, 'error_generic'));
     } catch (_) {
+      await _tryBackToPatient();
       return (doctor: null, errorKey: 'tele_err_offline');
     }
     return _doctorForCurrentUser(pendingKey: 'doc_reg_pending');
@@ -144,14 +159,51 @@ class SupabaseAuthRepository implements AuthRepository {
       }
       return (doctor: doctor, errorKey: null);
     } catch (_) {
+      await _tryBackToPatient();
       return (doctor: null, errorKey: 'tele_err_offline');
     }
   }
 
+  // Leaves the doctor account and reopens the patient session of this phone.
+  // A new patient is only created when there is no old one to go back to.
   Future<String> _backToPatient() async {
-    await _auth.signOut();
+    final user = _auth.currentUser;
+    if (user != null && user.isAnonymous) return user.id;
+    if (user != null) {
+      try {
+        await _auth.signOut();
+      } catch (_) {
+        // No internet: the doctor is already signed out on this phone.
+      }
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString(_patientTokenKey);
+    if (token != null) {
+      try {
+        final res = await _auth.setSession(token);
+        await prefs.remove(_patientTokenKey);
+        return res.user!.id;
+      } on AuthException catch (e) {
+        // Only give up on the old session when the server refuses it. Without
+        // internet we keep it and try again later.
+        const refused = {'400', '401', '403', '404'};
+        if (!refused.contains(e.statusCode)) rethrow;
+        debugPrint('Old patient session refused: ${e.code} ${e.message}');
+        await prefs.remove(_patientTokenKey);
+      }
+    }
     final res = await _auth.signInAnonymously();
     return res.user!.id;
+  }
+
+  // After a failed doctor sign-in: never stay half signed in as the doctor.
+  Future<void> _tryBackToPatient() async {
+    try {
+      await _backToPatient();
+    } catch (_) {
+      // Offline: AuthCubit tries again when a doctor screen opens.
+    }
   }
 
   static String? _licenseErrorKey(String? result) => switch (result) {

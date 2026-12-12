@@ -7,7 +7,7 @@ import '../../models/doctor.dart';
 
 class DoctorsState extends Equatable {
   final List<Doctor> doctors;
-  final List<Consultation> consultations; // newest first
+  final List<Consultation> consultations; // latest activity first
   final bool offline; // last call to Supabase failed
   final String? errorKey;
   // Goes up on every new error so the SnackBar shows even for the same text.
@@ -55,6 +55,19 @@ class DoctorsState extends Equatable {
   List<Consultation> consultationsForDoctor(String doctorId) =>
       consultations.where((c) => c.doctorId == doctorId).toList();
 
-  List<Consultation> consultationsForPatient(String profileId) =>
-      consultations.where((c) => c.patientProfileId == profileId).toList();
+  List<Consultation> consultationsForProfiles(Set<String> profileIds) =>
+      consultations
+          .where((c) => profileIds.contains(c.patientProfileId))
+          .toList();
+
+  // The chat already open with this doctor for this person, if any.
+  Consultation? openConsultation(String doctorId, String profileId) =>
+      consultations
+          .where(
+            (c) =>
+                c.doctorId == doctorId &&
+                c.patientProfileId == profileId &&
+                c.status != ConsultationStatus.closed,
+          )
+          .firstOrNull;
 }

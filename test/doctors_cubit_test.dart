@@ -81,7 +81,7 @@ void main() {
   });
 
   test('consultation: no fake messages, chat works, close stops it', () async {
-    final doctor = doctors.state.doctors.first;
+    final doctor = doctors.state.doctorById('d2')!;
     final patient = seedProfiles[1];
 
     final c = (await doctors.startConsultation(doctor.id, patient))!;
@@ -107,6 +107,31 @@ void main() {
       await doctors.sendMessage(c.id, 'Ignored', SenderRole.patient),
       false,
     );
+  });
+
+  test('an open chat is continued, not paid for twice', () async {
+    final patient = seedProfiles[1];
+    final first = (await doctors.startConsultation('d2', patient))!;
+    await settle();
+    final again = (await doctors.startConsultation('d2', patient))!;
+    expect(again.id, first.id);
+
+    // someone else in the family gets their own chat
+    final other = (await doctors.startConsultation('d2', seedProfiles[0]))!;
+    expect(other.id, isNot(first.id));
+    await settle();
+
+    // once it has ended, a new one can start
+    await doctors.closeConsultation(first.id);
+    await settle();
+    final fresh = (await doctors.startConsultation('d2', patient))!;
+    expect(fresh.id, isNot(first.id));
+  });
+
+  test('no consultation with a doctor who cannot answer', () async {
+    // d4 (DZ-DOC-1004) is not verified in the demo data
+    expect(doctors.state.doctorById('d4')!.canConsult, false);
+    expect(await doctors.startConsultation('d4', seedProfiles[1]), null);
   });
 
   test('updating availability changes the doctor in the list', () async {

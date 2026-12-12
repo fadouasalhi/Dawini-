@@ -9,6 +9,7 @@ import '../l10n/strings.dart';
 import '../models/doctor.dart';
 import '../theme/app_theme.dart';
 import 'doctor_profile_screen.dart';
+import 'my_consultations_screen.dart';
 
 class DoctorsListScreen extends StatefulWidget {
   const DoctorsListScreen({super.key});
@@ -61,7 +62,19 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(context.tr('tele_doctors_title'))),
+      appBar: AppBar(
+        title: Text(context.tr('tele_doctors_title')),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.forum_outlined),
+            tooltip: context.tr('tele_my_consults'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MyConsultationsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -227,19 +240,19 @@ class _DoctorCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: doctor.isAvailable
+                          color: doctor.canConsult
                               ? AppColors.greenSoft
                               : AppColors.noDayBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          context.tr(doctor.isAvailable
+                          context.tr(doctor.canConsult
                               ? 'tele_available'
                               : 'tele_offline'),
                           style: AppTextStyles.caption.copyWith(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: doctor.isAvailable
+                            color: doctor.canConsult
                                 ? AppColors.textOnGreen
                                 : AppColors.noDayText,
                           ),

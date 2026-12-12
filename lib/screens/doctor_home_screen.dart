@@ -11,6 +11,7 @@ import '../models/chat_message.dart';
 import '../models/consultation.dart';
 import '../models/doctor.dart';
 import '../theme/app_theme.dart';
+import '../widgets/chat_time.dart';
 import '../widgets/demo_banner.dart';
 import '../widgets/section_card.dart';
 import 'consultation_chat_screen.dart';
@@ -42,7 +43,44 @@ class DoctorHomeScreen extends StatelessWidget {
 
   Widget _buildPage(BuildContext context, Doctor? doctor, DoctorsState state) {
     if (doctor == null) {
-      return const Scaffold(body: SizedBox.shrink());
+      // Still loading, or no internet: never a blank page without a way out.
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(context.tr('doc_inbox_title')),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout_rounded),
+              tooltip: context.tr('doc_logout'),
+              onPressed: () => _logout(context),
+            ),
+          ],
+        ),
+        body: Center(
+          child: state.offline
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        context.tr('tele_err_offline'),
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.body,
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: () =>
+                            context.read<DoctorsCubit>().refreshDoctors(),
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text(context.tr('tele_retry')),
+                      ),
+                    ],
+                  ),
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
     }
 
     final inbox = state.consultationsForDoctor(doctor.id);
@@ -201,7 +239,7 @@ class _ConsultationInboxTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final lastMsg =
         consultation.messages.isEmpty ? null : consultation.messages.last;
-    final hasUnread = consultation.status == ConsultationStatus.active &&
+    final needsReply = consultation.status == ConsultationStatus.active &&
         lastMsg?.senderRole == SenderRole.patient;
     final isClosed = consultation.status == ConsultationStatus.closed;
 
@@ -217,7 +255,7 @@ class _ConsultationInboxTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            if (hasUnread)
+            if (needsReply)
               Container(
                 width: 10,
                 height: 10,
@@ -232,13 +270,26 @@ class _ConsultationInboxTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(patientName, style: AppTextStyles.heading),
-                  if (lastMsg != null)
-                    Text(
-                      lastMsg.text,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption,
+                  Text(
+                    [
+                      chatListTime(context, consultation.lastActivity),
+                      if (needsReply) context.tr('tele_needs_reply'),
+                    ].join(' · '),
+                    style: AppTextStyles.caption.copyWith(
+                      color: needsReply ? AppColors.pink : AppColors.muted,
+                      fontWeight: FontWeight.w700,
                     ),
+                  ),
+                  Text(
+                    lastMsg == null
+                        ? context.tr('tele_no_message')
+                        : lastMsg.senderRole == SenderRole.doctor
+                        ? context.trArgs('tele_you', {'text': lastMsg.text})
+                        : lastMsg.text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption,
+                  ),
                 ],
               ),
             ),
